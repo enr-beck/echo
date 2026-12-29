@@ -1,23 +1,32 @@
 import { openRoom, prepareGame, solvedRooms, stopRewind } from './game.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { startServiceWorker, version } from './pwa.ts';
-import { ROOMS } from './rooms.ts';
+import { CHAPTERS, type RoomId, ROOMS } from './rooms.ts';
 import { $, show } from './view.ts';
 import { drawUnread } from './whats-new.ts';
+
+function roomButton(i: number, id: RoomId, solved: boolean) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = solved ? 'done' : '';
+  button.textContent = String(i + 1);
+  button.setAttribute('aria-label', texts.start.room(i + 1, texts.rooms[id].name, solved));
+  button.onclick = () => openRoom(i);
+  return button;
+}
 
 function drawRooms() {
   const solved = solvedRooms();
   $('progress').textContent = texts.start.progress(solved.length, ROOMS.length);
   $('rooms').replaceChildren(
-    ...ROOMS.map(({ id }, i) => {
-      const button = document.createElement('button');
-      const done = solved.includes(id);
-      button.type = 'button';
-      button.className = done ? 'done' : '';
-      button.textContent = String(i + 1);
-      button.setAttribute('aria-label', texts.start.room(i + 1, texts.rooms[id].name, done));
-      button.onclick = () => openRoom(i);
-      return button;
+    ...CHAPTERS.flatMap((chapter) => {
+      const title = document.createElement('h2');
+      title.textContent = texts.chapters[chapter];
+      const list = document.createElement('div');
+      ROOMS.forEach((room, i) => {
+        if (room.chapter === chapter) list.append(roomButton(i, room.id, solved.includes(room.id)));
+      });
+      return [title, list];
     }),
   );
 }

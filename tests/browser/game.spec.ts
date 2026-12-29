@@ -21,6 +21,8 @@ test.beforeEach(({ page }) => {
 });
 
 test('all rooms can be solved one after the other', async ({ page }) => {
+  /* The solver needs a few seconds for the large rooms. */
+  test.slow();
   await page.goto('./');
   await expectToFit(page);
   await expect(page.locator('#progress')).toHaveText(de.start.progress(0, ROOMS.length));
@@ -112,6 +114,21 @@ test('a caught attempt can become an echo, as long as one is left', async ({ pag
   await press(page, attempt('DDRRRR'));
   await expect(message(page)).toHaveText(de.game.caughtLast);
   await expect(page.locator('#keep')).toBeDisabled();
+});
+
+test('rooms come in chapters, and a switch flips its doors', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('#rooms h2')).toHaveText(Object.values(de.chapters));
+  await openRoom(page, 'swap');
+  const door = (sign: string) => page.locator(`.door[data-door="${sign}"]`);
+  await expect(door('D')).not.toHaveClass(/open/);
+  await expect(door('O')).toHaveClass(/open/);
+  await press(page, attempt('RD'));
+  await expect(page.locator('.switch')).toHaveClass(/flipped/);
+  await expect(door('D')).toHaveClass(/open/);
+  await expect(door('O')).not.toHaveClass(/open/);
+  await page.keyboard.press('z');
+  await expect(page.locator('.switch')).not.toHaveClass(/flipped/);
 });
 
 test('swiping moves, a tap does not', async ({ page }) => {

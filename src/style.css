@@ -17,6 +17,8 @@
   --pressed: #ffffff;
   --sign: #a62c26;
   --door: #94262a;
+  --switch: #7a1a1c;
+  --knob: #ffffff;
   --light: #fff6d6;
   --eye: #ffffff;
   --pupil: #1a0a0c;
@@ -116,10 +118,16 @@ body:has(#game:not([hidden], .solved)) #update {
 
 /* Start screen */
 #rooms {
+  margin-bottom: 24px;
+}
+#rooms h2 {
+  margin: 16px 0 8px;
+  font-size: 20px;
+}
+#rooms div {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 24px;
 }
 #rooms button {
   min-width: 52px;
@@ -212,16 +220,44 @@ body:has(#game:not([hidden], .solved)) #update {
 .plate.pressed rect:first-child {
   fill: var(--pressed);
 }
-.door rect:first-child {
+.switch .base {
+  fill: var(--switch);
+}
+.switch .knob {
+  transform: translateX(-4px);
+  transition: transform 0.11s ease-out;
+}
+.switch.flipped .knob {
+  transform: translateX(4px);
+}
+.knob circle {
+  fill: var(--knob);
+  stroke: var(--plate-edge);
+  stroke-width: 2;
+}
+.switch.flipped .knob circle {
+  fill: var(--plate);
+}
+.door .panel {
   fill: var(--door);
   stroke: var(--edge);
   stroke-width: 4;
 }
+.door .posts {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 6;
+}
 .door .sign {
   fill: var(--floor-odd);
 }
-.door.open {
-  opacity: 0.18;
+/* The sign stays visible, so that an open door still shows what it belongs to */
+.door.open .panel {
+  opacity: 0.12;
+}
+.door.open .sign {
+  fill: var(--sign);
+  opacity: 0.45;
 }
 .figure {
   transition:
@@ -280,7 +316,8 @@ body:has(#game:not([hidden], .solved)) #update {
   display: block;
 }
 @media (prefers-reduced-motion: reduce) {
-  .figure {
+  .figure,
+  .switch .knob {
     transition: none;
   }
 }

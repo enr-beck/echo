@@ -5,8 +5,8 @@ import { ADDRESS } from '../src/address.ts';
 import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
-import { ROOMS } from '../src/rooms.ts';
-import { type Move, play, readRoom } from '../src/rules.ts';
+import { CHAPTERS, ROOMS } from '../src/rooms.ts';
+import { type Move, play, readRoom, SWITCH_DOORS } from '../src/rules.ts';
 import { solve } from './solver.ts';
 
 const root = new URL('../', import.meta.url);
@@ -15,7 +15,8 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
 /* ---------- Rules ---------- */
 const moves = (text: string) => Array.from(text) as Move[];
 const last = <T>(list: T[]) => list.at(-1)!;
-const room = (echoes: number, ...map: string[]) => readRoom({ id: 'test', echoes, map });
+const room = (echoes: number, ...map: string[]) =>
+  readRoom({ id: 'test', chapter: 'echoes', echoes, map });
 {
   const r = room(1, '########', '#S.a.AX#', '########');
   const alone = last(play(r, [], moves('RRRRR')));
@@ -43,13 +44,40 @@ const room = (echoes: number, ...map: string[]) => readRoom({ id: 'test', echoes
   assert.equal(around[1]!.guards[0]!.target, null, 'around the corner there is nothing to see');
 }
 
+{
+  /* One switch, a door that starts closed and one that starts open */
+  const r = room(1, '#########', '#S1..DOX#', '#...#####', '#########');
+  const on = (text: string, kept: Move[][] = []) => last(play(r, kept, moves(text)));
+  assert.ok(on('').open.has('O') && !on('').open.has('D'));
+  assert.ok(on('R').open.has('D') && !on('R').open.has('O'), 'stepping on it flips both doors');
+  assert.ok(on('RWW').open.has('D'), 'waiting on it does nothing');
+  assert.ok(on('RRR').open.has('D'), 'and it stays that way afterwards');
+  assert.ok(on('RRL').open.has('O'), 'the second step flips it back');
+  assert.ok(on('R', [moves('R')]).open.has('O'), 'two at once cancel each other out');
+  assert.deepEqual(on('RRRRR').player, { x: 5, y: 1 }, 'the open door has closed');
+  const between = on('RRRRWWR', [moves('DWWWUR')]);
+  assert.deepEqual(between.player, { x: 6, y: 1 }, 'a door does not hold whoever stands in it');
+
+  const guarded = room(0, '########', '#S.1.GX#', '########');
+  const run = play(guarded, [], moves('WW'));
+  assert.equal(run[2]!.guards[0]!.x, 3, 'the guard runs across the switch');
+  assert.ok(!run[2]!.flipped.size, 'without flipping it');
+}
+
 /* ---------- Rooms ---------- */
 {
+  const order = ROOMS.map((r) => CHAPTERS.indexOf(r.chapter));
+  assert.deepEqual(
+    order,
+    order.toSorted((a, b) => a - b),
+    'the chapters follow each other',
+  );
   assert.equal(new Set(ROOMS.map((r) => r.id)).size, ROOMS.length);
   for (const plan of ROOMS) {
     const r = readRoom(plan);
     const { id, map, echoes } = plan;
-    for (const row of map) assert.match(row, /^#[#.SXGa-cA-C]*#$/, `${id}: unknown sign or gap`);
+    for (const row of map)
+      assert.match(row, /^#[#.SXGa-cA-EOP12]*#$/, `${id}: unknown sign or gap`);
     assert.ok(
       map.every((row) => row.length === r.width),
       `${id}: all rows are equally long`,
@@ -60,6 +88,14 @@ const room = (echoes: number, ...map: string[]) => readRoom({ id: 'test', echoes
         r.plates.some((p) => p.door === door),
         `${id}: door ${door} has no plate`,
       );
+    const signs = map.join('');
+    for (const [sign, doors] of Object.entries(SWITCH_DOORS))
+      for (const door of Object.values(doors))
+        assert.equal(
+          signs.includes(sign),
+          signs.includes(door),
+          `${id}: a switch needs both kinds of doors, and they need the switch`,
+        );
     const solution = solve(r, echoes);
     assert.ok(solution, `${id}: cannot be solved with ${echoes} echoes`);
     assert.ok(last(play(r, solution.slice(0, -1), last(solution))).solved);

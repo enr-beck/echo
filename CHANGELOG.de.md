@@ -2,6 +2,18 @@
 
 Was sich für Spieler in Echo ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.3] - 2026-12-29 22:09 UTC - Schalter
+
+### Neu
+
+- Fünf neue Räume mit Schaltern. Ein Schalter springt um, wenn du oder ein Echo darauf tretet: Manche Türen gehen auf, andere zu.
+
+### Geändert
+
+- Die Liste der Räume ist in Kapitel geteilt.
+- Offene Türen zeigen weiter ihr Zeichen, damit du siehst, wozu sie gehören.
+- Raum 7 heißt jetzt „Alle zusammen“, weil er nicht mehr der letzte ist.
+
 ## [0.1.2] - 2026-12-29 21:49 UTC - Echo zurücknehmen
 
 ### Neu

@@ -36,9 +36,12 @@ const de = {
     move: 'Bewege dich mit den Pfeiltasten oder WASD, oder wische über das Feld. Es passiert nur etwas, wenn du ziehst oder wartest.',
     echo: '„Echo behalten“ spult zurück zum Start. Dein Echo wiederholt dann jeden deiner Schritte und bleibt am Ende stehen. War es das falsche, nimm es am Start des nächsten Versuchs zurück.',
     door: 'Eine Tür ist offen, solange auf allen Platten mit ihrem Zeichen jemand steht.',
+    switch:
+      'Ein Schalter springt um, sobald jemand darauf tritt, und bleibt dann so. Er öffnet alle geschlossenen Türen mit seinem Zeichen und schließt alle offenen. Wächter lösen ihn nicht aus.',
     guard:
       'Wächter laufen auf den Nächsten zu, den sie in gerader Linie sehen. Wer ein Echo fängt, ist beschäftigt.',
   },
+  chapters: { echoes: 'Echos', switches: 'Schalter' },
   rooms: {
     door: {
       name: 'Tür auf',
@@ -61,7 +64,27 @@ const de = {
       hint: 'Auch ein Versuch, der beim Wächter endet, kann nützlich sein.',
     },
     behind: { name: 'Hinter der Tür', hint: 'Einer hält die Tür auf, einer opfert sich.' },
-    last: { name: 'Letzter Raum', hint: 'Drei Türen, ein Wächter und vier Echos.' },
+    last: { name: 'Alle zusammen', hint: 'Drei Türen, ein Wächter und vier Echos.' },
+    swap: {
+      name: 'Hin und her',
+      hint: 'Geht die eine Tür auf, geht die andere zu. Ein Echo kann den Schalter ein zweites Mal umlegen.',
+    },
+    errand: {
+      name: 'Der Umweg',
+      hint: 'Der Schalter liegt weit weg vom Ausgang, und der Weg dorthin braucht eine Platte.',
+    },
+    cross: {
+      name: 'Über Kreuz',
+      hint: 'Zwei Schalter und vier Türen. Achte darauf, welche Türen gerade offen sind.',
+    },
+    lockout: {
+      name: 'Ausgesperrt',
+      hint: 'Der Wächter hat dich schon gesehen. Schließ die Tür vor ihm, aber sie bleibt nicht für immer zu.',
+    },
+    relay: {
+      name: 'Staffellauf',
+      hint: 'Schalter, Platte und Wächter. Jedes Echo hat seinen Moment.',
+    },
   },
   changelog: {
     title: 'Was ist neu?',
