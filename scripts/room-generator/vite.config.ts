@@ -36,7 +36,11 @@ const generatedRooms: Plugin = {
   name: 'generated-rooms',
   enforce: 'pre',
   transform(code, id) {
-    if (/\/src\/rooms\.ts$/.test(id)) return `export const ROOMS = ${JSON.stringify(found)};`;
+    if (/\/src\/rooms\.ts$/.test(id)) {
+      const chapters = [...new Set(found.map((room) => room.chapter))];
+      return `export const CHAPTERS = ${JSON.stringify(chapters)};
+export const ROOMS = ${JSON.stringify(found)};`;
+    }
     const language = /\/src\/lang\/(de|en)\.ts$/.exec(id)?.[1] as keyof typeof TEXTS | undefined;
     if (!language) return;
     return code.replace(
