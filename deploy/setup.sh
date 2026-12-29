@@ -10,7 +10,7 @@
 set -euo pipefail
 
 DOMAIN=echo.softcapgames.com
-APP=echo
+APP="echo"
 WEB_DIR=${TEST_WEB_DIR:-/var/www/$APP} # TEST_*: only for tests/deploy.ts
 DEPLOY_USER=deploy-echo
 CADDYFILE=/etc/caddy/Caddyfile
