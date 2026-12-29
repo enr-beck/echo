@@ -15,6 +15,8 @@
     "test:deploy": "node tests/deploy.ts",
     "test:browser": "npm run build && playwright test",
     "icons": "node scripts/icons.ts",
+    "rooms:generate": "node scripts/room-generator/run.ts",
+    "rooms:play": "vite --config scripts/room-generator/vite.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

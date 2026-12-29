@@ -22,14 +22,14 @@ const BACK: [Move, Move][] = [
 /* Longest wait on a plate or a switch before the echo goes on */
 const LONGEST_WAIT = 14;
 
-interface End {
+export interface End {
   at: Position;
   caught: boolean;
   moves: Attempt;
 }
 
 /* Everything the player can reach next to the given echoes, each with the shortest way */
-function explore(room: Room, kept: Attempt[]) {
+export function explore(room: Room, kept: Attempt[]) {
   const longest = Math.max(0, ...kept.map((a) => a.length));
   const key = ({ turn, player, guards, echoes, caught, flipped }: State) =>
     JSON.stringify([Math.min(turn, longest), player, guards, echoes, caught, [...flipped].sort()]);

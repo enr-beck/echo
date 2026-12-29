@@ -3,3 +3,4 @@ package-lock.json
 public/softcap-splash.js
 *.md
 planning/prototype/
+scripts/room-generator/best.json

@@ -24,6 +24,8 @@ npm run dev
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size (once before: `npx playwright install chromium`) |
 | `npm run test:deploy` | Checks publishing on the server, also with Caddy if `CADDY` is the path to it. Needs Linux |
 | `npm run icons` | Draws the app icons again from `scripts/icon.svg` |
+| `npm run rooms:generate -- 2000` | Experiment: makes rooms from 2000 seeds and keeps the ten best |
+| `npm run rooms:play` | Plays these ten in the game, at <http://localhost:5180/> |
 | `npm run format` | Formats the code |
 
 Every push is checked. On `main`, the checked build is then published, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
@@ -41,6 +43,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/pwa.ts`, `src/service-worker.ts` | Installable app, offline copy and notice about new versions |
 | `src/address.ts` | Address of the game, imprint and privacy notice |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
+| `scripts/room-generator/` | Experiment: makes rooms from a seed, judges them, and shows the best ones. Not part of the game |
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
