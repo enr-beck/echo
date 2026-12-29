@@ -1,13 +1,33 @@
 /* All colours are here, so that light and dark stay complete */
 :root {
   color-scheme: light dark;
-  --back: light-dark(#f4f1ea, #161b30);
-  --card: light-dark(#ffffff, #252d4d);
-  --ink: light-dark(#1d2440, #f4f1ea);
-  --line: light-dark(#8b8fa3, #7d86ad);
-  --go: light-dark(#b8301b, #ffc83d);
-  --go-ink: light-dark(#ffffff, #1d2440);
-  --lit: light-dark(#b8301b, #ffc83d);
+  --back: light-dark(#ffeae0, #34090e);
+  --card: light-dark(#ffffff, #571820);
+  --ink: light-dark(#3d0c12, #ffeae0);
+  --line: light-dark(#a8746c, #b8837b);
+  --go: light-dark(#1f3fc4, #ffd9c7);
+  --go-ink: light-dark(#ffffff, #3d0c12);
+  /* The board looks the same in both */
+  --wall: #4a0f16;
+  --edge: #7a1a1c;
+  --floor: #fbcbb5;
+  --floor-odd: #ffd9c7;
+  --plate: #f0a48c;
+  --plate-edge: #c98a75;
+  --pressed: #ffffff;
+  --sign: #a62c26;
+  --door: #94262a;
+  --light: #fff6d6;
+  --eye: #ffffff;
+  --pupil: #1a0a0c;
+  --player: #1f3fc4;
+  --echo-1: #2e8f8a;
+  --echo-2: #d9822b;
+  --echo-3: #7d5ba6;
+  --echo-4: #c2477f;
+  --guard: #2a1115;
+  --guard-hat: #000000;
+  --guard-eye: #ffd23f;
   --added: light-dark(#23714a, #7fd8a5);
   --changed: light-dark(#2b56b8, #a3c1ff);
   --fixed: light-dark(#a83a0d, #ffab87);
@@ -80,7 +100,7 @@ footer {
   font-size: 15px;
 }
 
-/* The notice about a new version waits until the round is over */
+/* The notice about a new version waits until the room is solved */
 #update {
   display: flex;
   flex-wrap: wrap;
@@ -90,37 +110,179 @@ footer {
   padding: 8px 16px;
   background: var(--card);
 }
-body:has(#game:not([hidden])) #update {
+body:has(#game:not([hidden], .solved)) #update {
   display: none;
 }
 
-/* The example game */
+/* Start screen */
+#rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+#rooms button {
+  min-width: 52px;
+}
+#rooms .done::after {
+  content: ' ✓';
+}
+
+/* The game */
+#game {
+  max-width: 900px;
+}
 .bar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  margin: 0 0 12px;
-  font-size: 22px;
-}
-#fields {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  max-width: min(100%, 70vh);
-  margin: 0 auto;
-  touch-action: manipulation;
-}
-#fields button {
-  aspect-ratio: 1;
-  border-radius: 20%;
-}
-#fields .lit {
-  border-color: transparent;
-  background: var(--lit);
-}
-#result {
+  gap: 4px 16px;
   margin: 0;
-  font-size: 40px;
+}
+#room {
+  margin: 12px 0 0;
+}
+#hint {
+  margin: 0 0 12px;
+}
+#board {
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--wall);
+  touch-action: none;
+  user-select: none;
+}
+#board svg {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+}
+#message {
+  min-height: 1.5em;
+  margin: 8px 0;
   font-weight: 600;
+}
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#help {
+  margin-top: 20px;
+}
+#help summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+#help p {
+  max-width: 65ch;
+  margin: 0 0 8px;
+}
+.floor {
+  fill: var(--floor);
+}
+.floor.odd {
+  fill: var(--floor-odd);
+}
+.edge {
+  fill: var(--edge);
+}
+.start {
+  fill: none;
+  stroke: var(--sign);
+  stroke-width: 2;
+  stroke-dasharray: 4;
+  opacity: 0.5;
+}
+.frame {
+  fill: var(--player);
+}
+.light {
+  fill: var(--light);
+}
+.sign {
+  fill: var(--sign);
+}
+.plate rect:first-child {
+  fill: var(--plate);
+  stroke: var(--plate-edge);
+  stroke-width: 2;
+}
+.plate.pressed rect:first-child {
+  fill: var(--pressed);
+}
+.door rect:first-child {
+  fill: var(--door);
+  stroke: var(--edge);
+  stroke-width: 4;
+}
+.door .sign {
+  fill: var(--floor-odd);
+}
+.door.open {
+  opacity: 0.18;
+}
+.figure {
+  transition:
+    transform 0.11s ease-out,
+    opacity 0.2s;
+}
+.shadow {
+  fill: var(--wall);
+  opacity: 0.25;
+}
+.eyes {
+  fill: var(--eye);
+  transform: translateX(var(--look, 0));
+}
+.pupil {
+  fill: var(--pupil);
+}
+.player .body {
+  fill: var(--player);
+}
+.echo {
+  opacity: 0.8;
+}
+.echo.gone {
+  opacity: 0;
+}
+.echo-1 .body {
+  fill: var(--echo-1);
+}
+.echo-2 .body {
+  fill: var(--echo-2);
+}
+.echo-3 .body {
+  fill: var(--echo-3);
+}
+.echo-4 .body {
+  fill: var(--echo-4);
+}
+.guard .body {
+  fill: var(--guard);
+}
+.hat {
+  fill: var(--guard-hat);
+}
+.guard .eyes {
+  fill: var(--guard-eye);
+}
+.figure text {
+  display: none;
+  fill: var(--sign);
+  font-size: 20px;
+  font-weight: 600;
+}
+.alert .alarm,
+.busy .asleep {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure {
+    transition: none;
+  }
 }
 
 /* What's new? */
