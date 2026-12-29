@@ -78,9 +78,9 @@ function echoWork(room: Room, solution: Attempt[]) {
 const stepsOf = (solution: Attempt[]) => solution.reduce((sum, a) => sum + a.length, 0);
 
 /* The same room without one of its parts */
-function withoutParts({ map }: Plan) {
-  const text = map.join('\n');
-  const read = (changed: string) => readRoom({ id: '', echoes: 0, map: changed.split('\n') });
+function withoutParts(plan: Plan) {
+  const text = plan.map.join('\n');
+  const read = (changed: string) => readRoom({ ...plan, map: changed.split('\n') });
   const doors = [...new Set(text.match(/[A-C]/g))];
   const variants = doors.map((d) => read(text.replaceAll(d, '.').replaceAll(d.toLowerCase(), '.')));
   if (text.includes('G')) variants.push(read(text.replace('G', '.')));

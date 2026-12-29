@@ -99,5 +99,7 @@ export function generate(seed: number): Plan | null {
     for (let i = chance(0.2) ? 2 : 1; i > 0; i--) fits &&= place(door.toLowerCase(), () => true);
   if (chance(0.55)) fits &&= place('G', (i) => i !== start);
   for (let i = chance(0.4) ? between(1, 2) : 0; i > 0; i--) place('#', () => true);
-  return fits ? { id: `seed-${seed}`, echoes: 0, map: grid.map((row) => row.join('')) } : null;
+  return fits
+    ? { id: `seed-${seed}`, chapter: 'echoes', echoes: 0, map: grid.map((row) => row.join('')) }
+    : null;
 }
