@@ -6,7 +6,6 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 
 ## Ideas
 
-- [ ] **Undo an echo** (prototype): so far only the current attempt can be taken back, a wrong echo means starting the room again.
 - [ ] **More rooms** (prototype): with the solver to check them, and with a difficulty that has been tried by people.
 - [ ] **Touch controls** (prototype): swiping exists, but has not been tried on a real phone.
 - [ ] **Sound** (prototype): footsteps, doors and the rewind.
@@ -14,3 +13,4 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
 ## Done and discarded
 
 - [x] **Bring the prototype into `src/`** (prototype) → Phase 001
+- [x] **Undo an echo** (prototype): the last echo can be taken back and becomes the current attempt again.

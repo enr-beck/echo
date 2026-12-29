@@ -22,6 +22,7 @@ const en: Texts = {
     keep: 'Keep echo (E)',
     wait: 'Wait (space bar)',
     undo: 'Step back (Z)',
+    takeBack: 'Take back echo (Z)',
     retry: 'Retry attempt (R)',
     restart: 'Restart room',
     next: 'Next room',
@@ -33,7 +34,7 @@ const en: Texts = {
   help: {
     title: 'How to play',
     move: 'Move with the arrow keys or WASD, or swipe across the board. Things only happen when you move or wait.',
-    echo: '“Keep echo” rewinds to the start. Your echo then repeats each of your steps and stays where it ends.',
+    echo: '“Keep echo” rewinds to the start. Your echo then repeats each of your steps and stays where it ends. If it was the wrong one, take it back at the start of your next attempt.',
     door: 'A door is open as long as someone stands on every plate with its sign.',
     guard:
       'Guards run towards the nearest one they see in a straight line. A guard who catches an echo is busy.',

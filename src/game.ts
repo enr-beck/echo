@@ -62,7 +62,9 @@ function draw() {
   $('keep', HTMLButtonElement).disabled = !left || !moves.length;
   $('wait').hidden = solved || caught;
   $('undo').hidden = solved;
-  $('undo', HTMLButtonElement).disabled = !moves.length;
+  const takesEcho = !moves.length && kept.length > 0;
+  $('undo').textContent = takesEcho ? texts.game.takeBack : texts.game.undo;
+  $('undo', HTMLButtonElement).disabled = !moves.length && !takesEcho;
   $('retry').hidden = solved;
 }
 
@@ -131,9 +133,18 @@ function keep() {
   }, REWIND_STEP);
 }
 
+/* Takes back the last step. At the start of an attempt, the last echo becomes the current attempt again,
+   with all its steps. Only the last one, because later echoes rely on the earlier ones. */
 function undo() {
-  if (rewind || now().solved || !moves.length) return;
-  moves.pop();
+  if (rewind || now().solved) return;
+  if (moves.length) moves.pop();
+  else {
+    const last = kept.at(-1);
+    if (!last) return;
+    kept = kept.slice(0, -1);
+    moves = [...last];
+    buildBoard(room, kept.length);
+  }
   states = play(room, kept, moves);
   draw();
 }
@@ -152,8 +163,10 @@ function onKey(e: KeyboardEvent) {
     e.preventDefault();
     go(move);
   } else if (key === 'e') keep();
-  else if (key === 'z') undo();
-  else if (key === 'r') retry();
+  else if (key === 'z') {
+    /* Holding the key goes back to the start, but does not take echoes back in passing. */
+    if (!e.repeat || moves.length) undo();
+  } else if (key === 'r') retry();
 }
 
 function prepareSwipe(board: HTMLElement) {

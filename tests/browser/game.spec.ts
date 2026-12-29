@@ -60,6 +60,40 @@ test('buttons keep, take back and start again', async ({ page }) => {
   await expect(page.locator('.echo')).toHaveCount(0);
 });
 
+test('the last echo can be taken back and becomes the attempt again', async ({ page }) => {
+  await page.goto('./');
+  await openRoom(page, 'three');
+  const undo = page.locator('#undo');
+  await expect(undo).toBeDisabled();
+  await playAttempts(page, [attempt('UU'), attempt('DDR'), attempt('R')]);
+  await expect(undo).toHaveText(de.game.undo);
+  await page.keyboard.press('z');
+  await expect(undo).toHaveText(de.game.takeBack);
+  await expectToFit(page);
+
+  await undo.click();
+  await expect(status(page)).toHaveText(de.game.status(1, 2, 3));
+  await expect(page.locator('.echo')).toHaveCount(1);
+  await expect(undo).toHaveText(de.game.undo);
+  /* Without the step too many, it is the right echo. */
+  await page.keyboard.press('z');
+  await page.keyboard.press('e');
+  await press(page, attempt('RRRRRRRRR'));
+  await expect(message(page)).toHaveText(de.game.solved);
+});
+
+test('holding the key does not take back echoes', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#play').click();
+  await playAttempts(page, [attempt('RDD'), attempt('RR')]);
+  /* Every further "down" without an "up" is a repetition. */
+  for (let i = 0; i < 5; i++) await page.keyboard.down('z');
+  await expect(status(page)).toHaveText(de.game.status(1, 1, 0));
+  await page.keyboard.up('z');
+  await page.keyboard.press('z');
+  await expect(status(page)).toHaveText(de.game.status(0, 1, 3));
+});
+
 test('a caught attempt can become an echo, as long as one is left', async ({ page }) => {
   await page.goto('./');
   await openRoom(page, 'bait');

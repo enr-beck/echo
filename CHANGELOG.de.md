@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Echo ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.2] - 2026-12-29 21:49 UTC - Echo zurücknehmen
+
+### Neu
+
+- Das falsche Echo behalten? Nimm es am Start des nächsten Versuchs zurück und mach mit seinen Schritten weiter, ohne den Raum neu zu starten.
+
 ## [0.1.1] - 2026-12-29 21:44 UTC - Sieben Räume voller Echos
 
 ### Neu

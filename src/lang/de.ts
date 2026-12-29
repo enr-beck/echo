@@ -22,6 +22,7 @@ const de = {
     keep: 'Echo behalten (E)',
     wait: 'Warten (Leertaste)',
     undo: 'Schritt zurück (Z)',
+    takeBack: 'Echo zurücknehmen (Z)',
     retry: 'Versuch neu (R)',
     restart: 'Raum neu',
     next: 'Nächster Raum',
@@ -33,7 +34,7 @@ const de = {
   help: {
     title: 'So geht es',
     move: 'Bewege dich mit den Pfeiltasten oder WASD, oder wische über das Feld. Es passiert nur etwas, wenn du ziehst oder wartest.',
-    echo: '„Echo behalten“ spult zurück zum Start. Dein Echo wiederholt dann jeden deiner Schritte und bleibt am Ende stehen.',
+    echo: '„Echo behalten“ spult zurück zum Start. Dein Echo wiederholt dann jeden deiner Schritte und bleibt am Ende stehen. War es das falsche, nimm es am Start des nächsten Versuchs zurück.',
     door: 'Eine Tür ist offen, solange auf allen Platten mit ihrem Zeichen jemand steht.',
     guard:
       'Wächter laufen auf den Nächsten zu, den sie in gerader Linie sehen. Wer ein Echo fängt, ist beschäftigt.',
