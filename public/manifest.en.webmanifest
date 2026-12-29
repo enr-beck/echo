@@ -1,6 +1,6 @@
 {
-  "name": "Browser Game Template",
-  "short_name": "Browser Game Template",
+  "name": "Echo",
+  "short_name": "Echo",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

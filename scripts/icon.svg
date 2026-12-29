@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#4a5583">
-  <rect width="28" height="28" rx="6" />
-  <rect x="36" width="28" height="28" rx="6" />
-  <rect x="72" width="28" height="28" rx="6" />
-  <rect y="36" width="28" height="28" rx="6" />
-  <rect x="36" y="36" width="28" height="28" rx="6" fill="#ffc83d" />
-  <rect x="72" y="36" width="28" height="28" rx="6" />
-  <rect y="72" width="28" height="28" rx="6" />
-  <rect x="36" y="72" width="28" height="28" rx="6" />
-  <rect x="72" y="72" width="28" height="28" rx="6" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g id="figures" stroke="#1d2440" stroke-width="3">
+    <path d="M4 88V46a22 22 0 0 1 44 0v42l-11-9-11 9-11-9z" fill="#4a5583" />
+    <path d="M22 88V42a24 24 0 0 1 48 0v46l-12-9-12 9-12-9z" fill="#8f9bd0" />
+    <path d="M42 90V38a27 27 0 0 1 54 0v52z" fill="#ffc83d" />
+  </g>
+  <circle cx="63" cy="40" r="5" fill="#1d2440" />
+  <circle cx="81" cy="40" r="5" fill="#1d2440" />
 </svg>

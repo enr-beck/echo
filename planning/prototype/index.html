@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Echo Puzzlespiel</title>
+<meta name="claude:search" content="Echo ist ein rundenbasiertes Puzzlespiel im Browser. Jeder Versuch lässt sich als Echo behalten, das alle Schritte wiederholt, Druckplatten hält und Wächter ablenkt. Sieben Räume in Ziegelrot mit kleinen Figuren auf einem Raster, ähnlich wie Zeitschleifen- und Klonrätsel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#a62c26;color:#fff1e8;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:auto;padding:18px 16px 32px}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+h1{font:700 34px/1.05 Unbounded,system-ui,sans-serif;margin:0}
+h2{font:700 18px/1.3 Unbounded,system-ui,sans-serif;margin:16px 0 2px}
+p{margin:0;max-width:68ch}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;min-width:44px;padding:6px 14px;border:0;border-radius:10px;background:#7a1a1c;color:#fff1e8;cursor:pointer}
+button:hover{background:#651317}
+button:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-current=true]{background:#ffd9c7;color:#4a0f16}
+button.done:not([aria-current=true])::after{content:" ✓"}
+button.main{background:#1f3fc4}button.main:hover{background:#17319c}
+button:disabled{opacity:.45;cursor:default}
+#box{position:relative;margin:12px 0;background:#4a0f16;border-radius:18px;padding:10px}
+canvas{display:block;width:100%;touch-action:none;border-radius:10px}
+#msg{position:absolute;inset:10px;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#4a0f16d9;border-radius:10px;padding:12px}
+#msg[hidden]{display:none}
+#msg b{font:700 24px/1.2 Unbounded,system-ui,sans-serif}
+#msg div,#bar{display:flex;flex-wrap:wrap;gap:8px}
+#msg div{justify-content:center}
+#bar{align-items:center}
+#info{margin-left:auto;font-weight:600}
+#rules{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 28px}
+</style></head><body><main>
+<header><h1>Echo</h1><nav id="nav" aria-label="Räume"></nav></header>
+<h2 id="name"></h2><p id="tip"></p>
+<div id="box"><canvas id="c" tabindex="0" aria-label="Spielfeld"></canvas><div id="msg" hidden><b id="mt"></b><div id="mb"></div></div></div>
+<div id="bar">
+<button id="echo" class="main">Echo behalten (E)</button><button id="wait">Warten (Leertaste)</button><button id="undo">Schritt zurück (Z)</button><button id="redo">Versuch neu (R)</button><button id="reset">Raum neu</button><span id="info"></span>
+</div>
+<div id="rules">
+<p>Bewege dich mit den Pfeiltasten oder WASD, auf dem Handy per Wischen. Es passiert nur etwas, wenn du ziehst.</p>
+<p>„Echo behalten“ spult zurück zum Start. Dein Echo wiederholt danach jeden deiner Schritte und bleibt am Ende stehen.</p>
+<p>Eine Tür ist offen, solange auf allen Platten mit ihrem Zeichen jemand steht. Wächter laufen auf den Nächsten zu, den sie in gerader Linie sehen. Wer ein Echo fängt, ist beschäftigt.</p>
+</div>
+</main>
+<script>
+/*CORE*/
+const LV=[
+{n:"Tür auf",e:1,t:"Die Tür schließt, sobald du die Platte verlässt. Stell dich drauf und behalte das als Echo.",m:["###########","#S..#.....#","#...#.....#","#.a.A...X.#","#...#.....#","###########"]},
+{n:"Zu dritt",e:2,t:"Zwei Platten mit demselben Zeichen müssen gleichzeitig gedrückt sein.",m:["#############","#a....#.....#","#.....#.....#","#S....A...X.#","#.....#.....#","#a....#.....#","#############"]},
+{n:"Kettenreaktion",e:2,t:"Echos können sich auch gegenseitig Türen aufhalten.",m:["###############","#S...#....#...#","#....#....#...#","#.a..A..b.B.X.#","#....#....#...#","###############"]},
+{n:"Ein Echo, zwei Aufgaben",e:1,t:"Nur ein Echo. Es muss zur richtigen Zeit die Platte wechseln, also plane Wartezeit ein.",m:["###############","#a...#....#...#","#....#....#...#","#S...A....B.X.#","#....#....#...#","#b...#....#...#","###############"]},
+{n:"Köder",e:1,t:"Auch ein Versuch, der beim Wächter endet, kann nützlich sein.",m:["#############","###S#########","###.#########","#........G.X#","#############"]},
+{n:"Hinter der Tür",e:2,t:"Einer hält die Tür auf, einer opfert sich.",m:["###############","#S....#########","#..a..#########","#.....A...G.X.#","#.....#########","###############"]},
+{n:"Letzter Raum",e:4,t:"Drei Türen, ein Wächter und vier Echos.",m:["#################","#S..#...#....#..#","#...#...#....#..#","#.a.A.b.B..G.C.X#","#...#...#....#..#","#...#...#..c.#..#","#################"]}
+];
+const D={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1],W:[0,0]};
+function parse(l){const o={w:l.m[0].length,h:l.m.length,g:l.m,plates:[],guards:[],max:l.e};
+ l.m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=="S")o.s={x,y};if(c=="X")o.x={x,y};if(/[abc]/.test(c))o.plates.push({x,y,c});if(c=="G")o.guards.push({x,y})}));return o}
+function openSet(o,s){const on=q=>[s.p,...s.e.filter(e=>!e.dead)].some(e=>e.x==q.x&&e.y==q.y),r={};
+ for(const p of o.plates)r[p.c.toUpperCase()]=(r[p.c.toUpperCase()]??true)&&on(p);return r}
+function init(o,recs){const s={t:0,p:{...o.s},e:recs.map(()=>({...o.s})),g:o.guards.map(g=>({...g,mem:null,busy:false})),dead:false,won:false};s.open=openSet(o,s);return s}
+const free=(o,op,x,y)=>{const c=o.g[y]?.[x]??"#";return c!="#"&&(!/[ABC]/.test(c)||op[c])};
+function sees(o,op,g,t){if(g.x!=t.x&&g.y!=t.y)return -1;const dx=Math.sign(t.x-g.x),dy=Math.sign(t.y-g.y);let x=g.x,y=g.y,n=0;while(x!=t.x||y!=t.y){x+=dx;y+=dy;n++;if(!free(o,op,x,y))return -1}return n}
+function step(o,recs,s,m){
+ const n={t:s.t+1,p:{...s.p},e:s.e.map(e=>({...e})),g:s.g.map(g=>({...g})),dead:false,won:false};
+ const mv=(q,k)=>{const d=D[k||"W"];if(free(o,s.open,q.x+d[0],q.y+d[1])){q.x+=d[0];q.y+=d[1]}};
+ mv(n.p,m);n.e.forEach((e,i)=>{if(!e.dead)mv(e,recs[i][s.t])});
+ const grab=()=>{for(const g of n.g){if(g.busy)continue;const e=n.e.find(e=>!e.dead&&e.x==g.x&&e.y==g.y);if(e){e.dead=true;g.busy=true}else if(n.p.x==g.x&&n.p.y==g.y)n.dead=true}};
+ grab();n.open=openSet(o,n);
+ for(const g of n.g){if(g.busy)continue;let b=null,bd=99;
+  for(const q of[...n.e.filter(e=>!e.dead),n.p]){const d=sees(o,n.open,g,q);if(d>=0&&d<bd){bd=d;b=q}}
+  if(b)g.mem={x:b.x,y:b.y};
+  if(g.mem){const x=g.x+Math.sign(g.mem.x-g.x),y=g.y+Math.sign(g.mem.y-g.y);if((x!=g.x||y!=g.y)&&free(o,n.open,x,y)){g.x=x;g.y=y}if(g.x==g.mem.x&&g.y==g.mem.y)g.mem=null}}
+ grab();n.open=openSet(o,n);
+ if(!n.dead&&n.p.x==o.x.x&&n.p.y==o.x.y)n.won=true;return n}
+/*END*/
+</script>
+<script>{
+const $=i=>document.getElementById(i),cv=$("c"),g=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)");
+const EC=["#2e8f8a","#d9822b","#7d5ba6","#c2477f"],KEY="echo-v1";
+let lv=0,o,recs=[],cur="",s,prev,t0=0,rew=null,done={},T=40;
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const replay=str=>{let q=init(o,recs);for(const m of str)q=step(o,recs,q,m);return q};
+function load(i,r=[],c=""){lv=i;o=parse(LV[i]);recs=r;cur=c;s=prev=replay(c);rew=null;size();ui()}
+function ui(){
+ $("nav").innerHTML=LV.map((l,i)=>`<button data-i="${i}" class="${done[i]?"done":""}" aria-current="${i==lv}" aria-label="Raum ${i+1}: ${l.n}">${i+1}</button>`).join("");
+ $("name").textContent=LV[lv].n;$("tip").textContent=LV[lv].t;
+ $("info").textContent=`Echos ${recs.length} von ${o.max}, Schritt ${cur.length}`;
+ $("echo").disabled=recs.length>=o.max||!cur||s.won;$("undo").disabled=!cur;
+ const b=[];
+ if(s.won){$("mt").textContent=lv<LV.length-1?"Geschafft":"Alle Räume geschafft";if(lv<LV.length-1)b.push(["Nächster Raum",()=>load(lv+1)]);b.push(["Nochmal",()=>load(lv)])}
+ else if(s.dead){$("mt").textContent="Erwischt";if(recs.length<o.max)b.push(["Als Echo behalten",keep]);b.push(["Versuch neu",()=>again()],["Schritt zurück",undo])}
+ $("mb").replaceChildren(...b.map(([t,f],i)=>{const e=document.createElement("button");e.textContent=t;if(!i)e.className="main";e.onclick=()=>{f();cv.focus({preventScroll:true})};return e}));
+ $("msg").hidden=!b.length;if(b.length)$("mb").firstChild.focus({preventScroll:true})}
+function go(m){if(s.won||s.dead||rew)return;prev=s;s=step(o,recs,s,m);cur+=m;t0=performance.now();if(s.won){done[lv]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}}ui()}
+function rewind(then){if(still.matches||!cur)return then();const f=[init(o,recs)];for(const m of cur)f.push(step(o,recs,f.at(-1),m));rew={f,t:performance.now(),d:Math.min(700,f.length*35),then};$("msg").hidden=true}
+function keep(){if(recs.length>=o.max||!cur||s.won||rew)return;rewind(()=>{recs=[...recs,cur];again()})}
+function again(){cur="";s=prev=init(o,recs);ui()}
+function undo(){if(rew||!cur)return;cur=cur.slice(0,-1);s=prev=replay(cur);ui()}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b){load(+b.dataset.i);cv.focus({preventScroll:true})}};
+for(const[i,f]of[["echo",keep],["wait",()=>go("W")],["undo",undo],["redo",()=>{if(!rew)again()}],["reset",()=>load(lv)]])$(i).onclick=()=>{f();if($("msg").hidden)cv.focus({preventScroll:true})};
+const K={ArrowLeft:"L",a:"L",ArrowRight:"R",d:"R",ArrowUp:"U",w:"U",ArrowDown:"D",s:"D"," ":"W"};
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.length==1?e.key.toLowerCase():e.key;
+ if(k==" "&&e.target.tagName=="BUTTON")return;
+ if(K[k]){e.preventDefault();go(K[k])}else if(k=="e")keep();else if(k=="z")undo();else if(k=="r"&&!rew)again()});
+let sw=null;cv.onpointerdown=e=>{sw=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointerup=e=>{if(!sw)return;const x=e.clientX-sw[0],y=e.clientY-sw[1];sw=null;if(Math.hypot(x,y)<18)return;go(Math.abs(x)>Math.abs(y)?x>0?"R":"L":y>0?"D":"U")};
+function size(){const w=cv.clientWidth||600,d=Math.min(devicePixelRatio||1,2);T=Math.min(w/o.w,Math.max(300,innerHeight*.55)/o.h);cv.width=w*d;cv.height=T*o.h*d;cv.style.height=T*o.h+"px";g.setTransform(d,0,0,d,(w-T*o.w)/2*d,0)}
+const ro=new ResizeObserver(()=>{if(o)size()});ro.observe($("box"));
+const rr=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+function sign(c,x,y,r,col){g.fillStyle=col;g.beginPath();if(c=="a")g.arc(x,y,r,0,7);else if(c=="b")g.rect(x-r*.85,y-r*.85,r*1.7,r*1.7);else{g.moveTo(x,y-r*1.1);g.lineTo(x+r*1.1,y+r*.8);g.lineTo(x-r*1.1,y+r*.8);g.closePath()}g.fill()}
+function guy(x,y,col,a,look,kind){const u=T/40;g.save();g.translate((x+.5)*T,(y+.5)*T);g.scale(u,u);
+ g.fillStyle="#4a0f1640";g.beginPath();g.ellipse(3,15,13,5,0,0,7);g.fill();g.globalAlpha=a;
+ g.fillStyle=col;g.beginPath();
+ if(kind=="g"){g.roundRect(-14,-16,28,31,5);g.fill();g.fillStyle="#000";g.fillRect(-17,-13,34,5);g.fillRect(-10,-20,20,9);g.fillStyle="#ffd23f";g.beginPath();g.ellipse(look*3,-2,8,5,0,0,7);g.fill();g.fillStyle="#1a0a0c";g.beginPath();g.arc(look*6,-2,3,0,7);g.fill()}
+ else{g.moveTo(-12,14);g.lineTo(-12,-4);g.arc(0,-4,12,Math.PI,0);g.lineTo(12,14);if(kind=="e"){g.lineTo(6,9);g.lineTo(0,14);g.lineTo(-6,9)}g.closePath();g.fill();g.fillStyle="#ffffff30";g.beginPath();g.ellipse(-5,-9,4,3,-.6,0,7);g.fill();
+ g.fillStyle="#fff";for(const q of[-4,5]){g.beginPath();g.arc(q+look*2,-4,3.6,0,7);g.fill()}g.fillStyle="#1a0a0c";for(const q of[-4,5]){g.beginPath();g.arc(q+look*3.3,-4,1.8,0,7);g.fill()}}
+ g.restore()}
+function draw(now){requestAnimationFrame(draw);if(!o)return;let A=prev,B=s,k=still.matches?1:Math.min(1,(now-t0)/110);
+ if(rew){const q=1-(now-rew.t)/rew.d;if(q<=0){const f=rew.then;rew=null;f();return}const f=q*(rew.f.length-1),i=Math.floor(f);A=rew.f[i];B=rew.f[Math.min(i+1,rew.f.length-1)];k=f-i}
+ k=k*(2-k);const W=o.w*T,H=o.h*T;g.clearRect(-W,-9,W*3,H+18);
+ for(let y=0;y<o.h;y++)for(let x=0;x<o.w;x++){const c=o.g[y][x],X=x*T,Y=y*T;if(c=="#")continue;
+  g.fillStyle=(x+y)%2?"#ffd9c7":"#fbcbb5";g.fillRect(X,Y,T+.5,T+.5);
+  if(o.g[y-1][x]=="#"){g.fillStyle="#7a1a1c";g.fillRect(X,Y,T+.5,T*.22);g.fillStyle="#4a0f1633";g.fillRect(X,Y+T*.22,T+.5,T*.14)}
+  if(/[abc]/.test(c)){const on=[B.p,...B.e.filter(e=>!e.dead)].some(e=>e.x==x&&e.y==y);rr(X+T*.1,Y+T*.14,T*.8,T*.8,T*.14,"#c98a75");rr(X+T*.1,Y+T*(on?.12:.06),T*.8,T*.8,T*.14,on?"#fff":"#f0a48c");sign(c,X+T/2,Y+T*(on?.52:.46),T*.2,"#a62c26")}
+  if(/[ABC]/.test(c)){if(B.open[c]){rr(X+T*.2,Y,T*.6,T*.1,2,"#4a0f16");rr(X+T*.2,Y+T*.9,T*.6,T*.1,2,"#4a0f16");g.globalAlpha=.25;sign(c.toLowerCase(),X+T/2,Y+T/2,T*.18,"#a62c26");g.globalAlpha=1}else{rr(X+T*.12,Y,T*.76,T,T*.08,"#7a1a1c");rr(X+T*.2,Y+T*.08,T*.6,T*.84,T*.06,"#94262a");sign(c.toLowerCase(),X+T/2,Y+T/2,T*.2,"#ffd9c7")}}
+  if(c=="X"){rr(X+T*.12,Y+T*.02,T*.76,T*.92,[T*.38,T*.38,4,4],"#1f3fc4");rr(X+T*.24,Y+T*.16,T*.52,T*.78,[T*.26,T*.26,2,2],"#fff6d6")}
+  if(c=="S"){g.strokeStyle="#a62c2680";g.lineWidth=2;g.setLineDash([4,4]);g.strokeRect(X+T*.14,Y+T*.14,T*.72,T*.72);g.setLineDash([])}}
+ const L=(a,b)=>[a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k];
+ B.g.forEach((q,i)=>{const[x,y]=L(A.g[i],q);guy(x,y,"#2a1115",1,q.mem?Math.sign(q.mem.x-q.x):-1,"g");if(q.busy){g.fillStyle="#fff";g.font=`700 ${T*.34}px Figtree`;g.textAlign="center";g.fillText("zz",(x+.9)*T,(y+.05)*T+T*.1)}else if(q.mem){g.fillStyle="#a62c26";g.font=`700 ${T*.5}px Unbounded`;g.textAlign="center";g.fillText("!",(x+.95)*T,y*T+T*.25)}});
+ B.e.forEach((q,i)=>{if(q.dead)return;const[x,y]=L(A.e[i],q);guy(x,y,EC[i],.72,Math.sign(q.x-A.e[i].x),"e")});
+ const[x,y]=L(A.p,B.p);guy(x,y,"#1f3fc4",1,Math.sign(B.p.x-A.p.x),"p")}
+const start=d=>{d=d||{};load(LV[d.lv]?d.lv:0,d.recs||[],d.cur||"");requestAnimationFrame(draw)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv,recs,cur}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
