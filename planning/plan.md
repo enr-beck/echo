@@ -2,11 +2,13 @@
 
 ## Goal
 
-<What is the game about, for whom, and what makes it fun? 2–3 sentences.>
+A puzzle game for people who like short, exact brain-teasers. Every attempt can be kept as an echo that repeats its steps, so the player works together with earlier selves. The fun is in the moment when a failed attempt turns out to be the missing piece.
 
 ## Decisions
 
-- **<Topic>:** <decision and reason>
+- **Turn-based on a grid:** time only passes when the player moves, so every room is exact and can be solved by a program.
+- **Few echoes per room:** each room allows as many echoes as the solver needed, so none is left over.
+- **Caught attempts count:** an attempt that ends at a guard can also be kept as an echo and then keeps the guard busy.
 
 ## Phase index
 

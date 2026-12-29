@@ -1,6 +1,6 @@
 {
-  "name": "Browserspiel-Vorlage",
-  "short_name": "Browserspiel-Vorlage",
+  "name": "Echo",
+  "short_name": "Echo",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
