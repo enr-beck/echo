@@ -69,7 +69,8 @@ export function buildBoard(room: Room, kept: number) {
     `<g class="figure player">${PLAYER}</g>`,
   ];
   const board = $('board');
-  board.innerHTML = `<svg viewBox="0 0 ${room.width * T} ${room.height * T}" aria-hidden="true">${[...fields, ...plateHtml, ...switchHtml, ...doorHtml, ...people].join('')}</svg>`;
+  /* Only half of the outer walls, so that the fields are larger on a phone */
+  board.innerHTML = `<svg viewBox="${T / 2} ${T / 2} ${(room.width - 1) * T} ${(room.height - 1) * T}" aria-hidden="true">${[...fields, ...plateHtml, ...switchHtml, ...doorHtml, ...people].join('')}</svg>`;
   plates = [...board.querySelectorAll('.plate')];
   switches = [...board.querySelectorAll('.switch')];
   doors = [...board.querySelectorAll('.door')];

@@ -59,11 +59,11 @@
       <div id="tips" role="status"></div>
       <div id="controls">
         <button type="button" class="go" id="next" data-t="game.next"></button>
-        <button type="button" class="go" id="keep" data-t="game.keep"></button>
-        <button type="button" id="wait" data-t="game.wait"></button>
-        <button type="button" id="tip"></button>
-        <button type="button" id="undo"></button>
-        <button type="button" id="retry" data-t="game.retry"></button>
+        <button type="button" class="go" id="keep" data-key="E" data-t="game.keep"></button>
+        <button type="button" id="wait" data-t="game.wait" data-t-key="game.waitKey"></button>
+        <button type="button" id="tip" data-key="T"></button>
+        <button type="button" id="undo" data-key="Z"></button>
+        <button type="button" id="retry" data-key="R" data-t="game.retry"></button>
         <button type="button" id="restart" data-t="game.restart"></button>
       </div>
       <div id="result" hidden>

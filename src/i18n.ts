@@ -24,7 +24,11 @@ export function chosenLanguage(): LanguageId {
 export let language: LanguageId;
 export let texts: Texts;
 
-/* Also fills in everything in the page that has data-t="path.to.text" */
+const textAt = (path = '') =>
+  path.split('.').reduce<unknown>((o, key) => (o as Record<string, unknown>)[key], texts) as string;
+
+/* Also fills in everything in the page that has data-t="path.to.text", and with data-t-key the name of
+   the key for a button, which src/style.css shows */
 export function useLanguage(k: LanguageId) {
   language = k;
   texts = LANGUAGES[k];
@@ -34,9 +38,9 @@ export function useLanguage(k: LanguageId) {
   const manifest = document.getElementById('manifest') as HTMLLinkElement | null;
   if (manifest) manifest.href = `./manifest.${k}.webmanifest`;
   for (const el of document.querySelectorAll<HTMLElement>('[data-t]'))
-    el.textContent = (el.dataset.t ?? '')
-      .split('.')
-      .reduce<unknown>((o, key) => (o as Record<string, unknown>)[key], texts) as string;
+    el.textContent = textAt(el.dataset.t);
+  for (const el of document.querySelectorAll<HTMLElement>('[data-t-key]'))
+    el.dataset.key = textAt(el.dataset.tKey);
   /* They open in a tab of their own, so that the installed app does not turn into the website */
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-legal]')) {
     const page = link.dataset.legal as keyof Texts['legal'];
