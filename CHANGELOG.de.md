@@ -2,6 +2,17 @@
 
 Was sich für Spieler in Echo ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.6] - 2026-12-29 23:27 UTC - Besser auf dem Handy
+
+### Geändert
+
+- Auf dem Handy sind die Räume größer, und zum Wischen ist mehr Platz.
+- Auf dem Handy nennen die Knöpfe keine Tasten mehr und brauchen weniger Platz.
+
+### Behoben
+
+- Auf dem Handy konnte ein Tipp auf einen Knopf direkt nach einem schnellen Wischen verloren gehen.
+
 ## [0.1.5] - 2026-12-29 22:45 UTC - Tipps und Ergebnisse zum Teilen
 
 ### Neu

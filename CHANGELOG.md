@@ -2,6 +2,17 @@
 
 What players notice in Echo, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.6] - 2026-12-29 23:27 UTC - Better on the phone
+
+### Changed
+
+- On the phone, the rooms are larger and there is more space to swipe. ([#11](https://github.com/enr-beck/echo/pull/11))
+- On the phone, the buttons no longer name keys and take up less space. ([#11](https://github.com/enr-beck/echo/pull/11))
+
+### Fixed
+
+- On the phone, a tap on a button right after a quick swipe could get lost. ([#11](https://github.com/enr-beck/echo/pull/11))
+
 ## [0.1.5] - 2026-12-29 22:45 UTC - Tips and results to share
 
 ### Added

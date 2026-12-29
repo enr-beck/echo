@@ -76,6 +76,14 @@ select {
   color: inherit;
   font: inherit;
   cursor: pointer;
+  /* Quick taps in a row do not zoom */
+  touch-action: manipulation;
+}
+/* Keys only help where there is a keyboard */
+@media (hover: hover) and (pointer: fine) {
+  button[data-key]::after {
+    content: ' (' attr(data-key) ')';
+  }
 }
 button:disabled {
   opacity: 0.5;
@@ -165,6 +173,15 @@ body:has(#game:not([hidden], .solved)) #update {
   display: block;
   width: 100%;
   max-height: 55vh;
+}
+/* On a phone, fields as large as possible and enough room to swipe, also in low rooms */
+@media (pointer: coarse) {
+  #board {
+    display: grid;
+    align-items: center;
+    min-height: 180px;
+    margin: 0 -12px;
+  }
 }
 #message {
   min-height: 1.5em;

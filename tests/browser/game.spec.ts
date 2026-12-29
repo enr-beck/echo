@@ -203,6 +203,34 @@ test('swiping moves, a tap does not', async ({ page }) => {
   await expect(page.locator('.plate')).toHaveClass(/pressed/);
 });
 
+test.describe('on a phone', () => {
+  test.skip(({ isMobile }) => !isMobile);
+  test('a tap right after a quick swipe counts, and buttons name no keys', async ({ page }) => {
+    await page.goto('./');
+    await page.locator('#play').tap();
+    const box = (await page.locator('#board').boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', dx = 0) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx, y }],
+      });
+    await touch('touchStart');
+    for (const dx of [10, 20, 30, 40]) await touch('touchMove', dx);
+    await touch('touchEnd');
+    await expect(status(page)).toHaveText(de.game.status(0, 1, 1));
+    await page.locator('#keep').tap();
+    await expect(status(page)).toHaveText(de.game.status(1, 1, 0));
+    for (const id of ['keep', 'wait', 'tip', 'undo', 'retry'])
+      expect(
+        await page.locator(`#${id}`).evaluate((e) => getComputedStyle(e, '::after').content),
+        id,
+      ).toBe('none');
+  });
+});
+
 test.describe('with animations', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } });
   test('keeping an echo rewinds, and leaving meanwhile stops it', async ({ page }) => {

@@ -245,6 +245,8 @@ function prepareSwipe(board: HTMLElement) {
     from = e;
     board.setPointerCapture(e.pointerId);
   };
+  /* Otherwise, the browser takes a quick swipe for scrolling and ignores the next tap on a button. */
+  board.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
   board.onpointercancel = () => (from = null);
   board.onpointerup = (e) => {
     if (!from || e.pointerId !== from.pointerId) return;
