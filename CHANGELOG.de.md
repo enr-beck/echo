@@ -2,6 +2,12 @@
 
 Was sich für Spieler in Echo ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.4] - 2026-12-29 22:38 UTC - Erst hier, dann dort
+
+### Neu
+
+- Ein neuer Raum 5, in dem dir ein Echo an zwei Türen hilft. Die Räume danach rücken um eins weiter, und gelöste Räume bleiben gelöst.
+
 ## [0.1.3] - 2026-12-29 22:09 UTC - Schalter
 
 ### Neu

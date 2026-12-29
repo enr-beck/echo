@@ -2,6 +2,12 @@
 
 What players notice in Echo, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.4] - 2026-12-29 22:38 UTC - First here, then there
+
+### Added
+
+- A new room 5, in which an echo helps you at two doors. The rooms after it move up by one, and solved rooms stay solved. ([#9](https://github.com/enr-beck/echo/pull/9))
+
 ## [0.1.3] - 2026-12-29 22:09 UTC - Switches
 
 ### Added

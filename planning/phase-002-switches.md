@@ -47,6 +47,7 @@ In this order. The solver finds none of them with fewer echoes.
 
 - 2026-12-29: Phase created. The rule was tried in a throwaway copy: the solver handles switches, the seven existing rooms keep their solutions, and a sketch with switch, plate and guard took about 2.5 seconds.
 - 2026-12-29: Switches, chapters and five rooms built. All checks pass, with 38 browser tests that play all twelve rooms. Only the solver has played the rooms so far.
+- 2026-12-29: Room `shift` added to chapter 1 after `timing`, thirteen in total. It shows the idea of the generated room `seed-1433`, which Enrico found unclear, with plates far apart and a hint.
 
 ## Open items
 
