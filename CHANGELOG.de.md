@@ -2,6 +2,14 @@
 
 Was sich für Spieler in Echo ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.1] - 2026-12-29 21:44 UTC - Sieben Räume voller Echos
+
+### Neu
+
+- Sieben Räume mit Türen, Platten und Wächtern. Jeder Versuch kann als Echo zurückbleiben und dir helfen.
+- Spiele mit der Tastatur, mit den Knöpfen oder durch Wischen.
+- Der Startbildschirm zeigt, welche Räume du gelöst hast.
+
 ## [0.1.0] - 2026-12-29 21:32 UTC - Die erste Version
 
 ### Neu

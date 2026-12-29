@@ -1,60 +1,193 @@
-/* The game itself: shows a round, takes the input and keeps the time. The rules are in src/rules.ts.
-   This is only an example, so that everything around it has something to do. Replace it. */
+/* The game on the page: a room, the attempts in it, and all input. The rules are in src/rules.ts. */
+import { buildBoard, drawBoard } from './board.ts';
 import { texts } from './i18n.ts';
-import { FIELDS, newRound, points, type Round, SECONDS, tap } from './rules.ts';
+import { type RoomId, ROOMS } from './rooms.ts';
+import { type Attempt, begin, type Move, play, readRoom, type Room, type State } from './rules.ts';
 import { load, save } from './store.ts';
 import { $, show } from './view.ts';
 
-let round: Round;
-let end = 0;
-let timer = 0;
+const KEYS: Record<string, Move> = {
+  ArrowLeft: 'L',
+  ArrowRight: 'R',
+  ArrowUp: 'U',
+  ArrowDown: 'D',
+  a: 'L',
+  d: 'R',
+  w: 'U',
+  s: 'D',
+  ' ': 'W',
+};
+/* Shorter movements on the board are a tap, in pixels */
+const SWIPE = 18;
+/* The rewind, in milliseconds */
+const REWIND = 700;
+const REWIND_STEP = 40;
 
-export function best() {
-  const value = load('best');
-  return typeof value === 'number' ? value : 0;
+let index = 0;
+let room: Room;
+let kept: Attempt[] = [];
+let moves: Move[] = [];
+/* All states of the current attempt */
+let states: State[] = [];
+/* Set while an attempt is rewound */
+let rewind = 0;
+
+const now = () => states.at(-1) ?? begin(room, kept);
+
+export function solvedRooms(): RoomId[] {
+  const saved = load('solved');
+  return Array.isArray(saved) ? ROOMS.map((r) => r.id).filter((id) => saved.includes(id)) : [];
 }
 
 function draw() {
-  [...$('fields').children].forEach((field, i) => {
-    field.classList.toggle('lit', i === round.lit);
-    field.setAttribute('aria-label', texts.game.field(i + 1, i === round.lit));
-  });
-  $('points').textContent = texts.game.points(points(round));
-  const left = Math.max(0, Math.ceil((end - performance.now()) / 1000));
-  $('time').textContent = texts.game.seconds(left);
+  const state = now();
+  const { solved, caught } = state;
+  const left = room.echoes - kept.length;
+  drawBoard(room, state, states.at(-2));
+  /* src/style.css shows the notice about a new version again once the room is solved */
+  $('game').classList.toggle('solved', solved);
+  $('status').textContent = texts.game.status(kept.length, room.echoes, moves.length);
+  const last = index === ROOMS.length - 1;
+  $('message').textContent = solved
+    ? last
+      ? texts.game.allSolved
+      : texts.game.solved
+    : caught
+      ? left
+        ? texts.game.caught
+        : texts.game.caughtLast
+      : '';
+  $('next').hidden = !solved || last;
+  $('keep').hidden = solved;
+  $('keep', HTMLButtonElement).disabled = !left || !moves.length;
+  $('wait').hidden = solved || caught;
+  $('undo').hidden = solved;
+  $('undo', HTMLButtonElement).disabled = !moves.length;
+  $('retry').hidden = solved;
 }
 
-function finish() {
-  clearInterval(timer);
-  const result = points(round);
-  const record = result > best();
-  if (record) save('best', result);
-  $('result').textContent = texts.game.points(result);
-  $('record').textContent = record ? texts.end.record : texts.end.best(best());
-  show('end');
-  $('again').focus({ preventScroll: true });
-}
-
-export function startRound() {
-  round = newRound(Math.random);
-  end = performance.now() + SECONDS * 1000;
-  show('game');
+function startAttempt() {
+  moves = [];
+  states = [begin(room, kept)];
+  buildBoard(room, kept.length);
   draw();
-  clearInterval(timer);
-  timer = window.setInterval(() => {
-    if (performance.now() >= end) finish();
-    else draw();
-  }, 100);
+}
+
+/* Also stops what would go on after leaving the room */
+export function stopRewind() {
+  clearInterval(rewind);
+  rewind = 0;
+}
+
+export function openRoom(i: number) {
+  const plan = ROOMS[i];
+  if (!plan) return;
+  stopRewind();
+  index = i;
+  room = readRoom(plan);
+  kept = [];
+  const { name, hint } = texts.rooms[plan.id];
+  $('room').textContent = texts.game.room(i + 1, name);
+  $('hint').textContent = hint;
+  $('board').setAttribute('aria-label', texts.game.board(name));
+  show('game');
+  startAttempt();
+  $('board').focus({ preventScroll: true });
+}
+
+function go(move: Move) {
+  const { solved, caught } = now();
+  if (solved || caught || rewind) return;
+  moves.push(move);
+  states = play(room, kept, moves);
+  if (now().solved) {
+    const { id } = ROOMS[index] ?? ROOMS[0];
+    save('solved', [...new Set([...solvedRooms(), id])]);
+  }
+  draw();
+  if (now().solved) $($('next').hidden ? 'home' : 'next').focus({ preventScroll: true });
+}
+
+/* Keeps the attempt as an echo. It runs back to the start first, so that the idea is visible. */
+function keep() {
+  if (rewind || now().solved || !moves.length || kept.length >= room.echoes) return;
+  const finish = () => {
+    stopRewind();
+    kept = [...kept, moves];
+    startAttempt();
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish();
+    return;
+  }
+  const back = [...states].reverse();
+  const began = performance.now();
+  const time = Math.min(REWIND, back.length * REWIND_STEP);
+  rewind = window.setInterval(() => {
+    const part = (performance.now() - began) / time;
+    const state = back[Math.floor(part * back.length)];
+    if (state) drawBoard(room, state);
+    else finish();
+  }, REWIND_STEP);
+}
+
+function undo() {
+  if (rewind || now().solved || !moves.length) return;
+  moves.pop();
+  states = play(room, kept, moves);
+  draw();
+}
+
+function retry() {
+  if (!rewind && !now().solved) startAttempt();
+}
+
+function onKey(e: KeyboardEvent) {
+  if ($('game').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  /* On a button, the space bar presses the button */
+  if (key === ' ' && e.target instanceof HTMLElement && e.target.closest('button, summary')) return;
+  const move = KEYS[key];
+  if (move) {
+    e.preventDefault();
+    go(move);
+  } else if (key === 'e') keep();
+  else if (key === 'z') undo();
+  else if (key === 'r') retry();
+}
+
+function prepareSwipe(board: HTMLElement) {
+  let from: PointerEvent | null = null;
+  board.onpointerdown = (e) => {
+    from = e;
+    board.setPointerCapture(e.pointerId);
+  };
+  board.onpointercancel = () => (from = null);
+  board.onpointerup = (e) => {
+    if (!from || e.pointerId !== from.pointerId) return;
+    const x = e.clientX - from.clientX;
+    const y = e.clientY - from.clientY;
+    from = null;
+    if (Math.hypot(x, y) < SWIPE) return;
+    if (Math.abs(x) > Math.abs(y)) go(x > 0 ? 'R' : 'L');
+    else go(y > 0 ? 'D' : 'U');
+  };
 }
 
 export function prepareGame() {
-  for (let i = 0; i < FIELDS; i++) {
-    const field = document.createElement('button');
-    field.type = 'button';
-    field.onclick = () => {
-      round = tap(round, i, Math.random);
-      draw();
+  addEventListener('keydown', onKey);
+  prepareSwipe($('board'));
+  const actions = {
+    keep,
+    undo,
+    retry,
+    wait: () => go('W'),
+    restart: () => openRoom(index),
+    next: () => openRoom(index + 1),
+  };
+  for (const [id, action] of Object.entries(actions))
+    $(id).onclick = () => {
+      action();
+      if (!now().solved) $('board').focus({ preventScroll: true });
     };
-    $('fields').append(field);
-  }
 }

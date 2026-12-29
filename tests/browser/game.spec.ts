@@ -1,57 +1,166 @@
-/* The example game: playing a round, the record and the languages. */
+/* The game: solving all rooms, the controls, saved progress and the languages. */
 import { expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
-import { SECONDS } from '../../src/rules.ts';
-import { expectToFit, watchErrors } from './helpers.ts';
+import { type RoomId, ROOMS } from '../../src/rooms.ts';
+import { readRoom } from '../../src/rules.ts';
+import { solve } from '../solver.ts';
+import { expectToFit, KEY, watchErrors } from './helpers.ts';
+import { attempt, FIRST_ROOM, playAttempts, press } from './play.ts';
 
 const { de, en } = LANGUAGES;
-const points = (page: Page) => page.locator('#points');
+const status = (page: Page) => page.locator('#status');
+const message = (page: Page) => page.locator('#message');
+const openRoom = (page: Page, id: RoomId) =>
+  page
+    .locator('#rooms button')
+    .nth(ROOMS.findIndex((r) => r.id === id))
+    .click();
 
 test.beforeEach(({ page }) => {
   watchErrors(page);
 });
 
-test('a round counts hits and misses and remembers the record', async ({ page }) => {
-  await page.clock.install();
+test('all rooms can be solved one after the other', async ({ page }) => {
   await page.goto('./');
   await expectToFit(page);
+  await expect(page.locator('#progress')).toHaveText(de.start.progress(0, ROOMS.length));
   await page.locator('#play').click();
-  await expect(page.locator('#start')).toBeHidden();
-  await expect(points(page)).toHaveText(de.game.points(0));
-  for (let i = 0; i < 3; i++) await page.locator('#fields .lit').click();
-  await expect(points(page)).toHaveText(de.game.points(3));
-  await page.locator('#fields button:not(.lit)').first().click();
-  await expect(points(page)).toHaveText(de.game.points(2));
-  await expectToFit(page);
+  for (const [i, plan] of ROOMS.entries()) {
+    await expect(page.locator('#room')).toHaveText(de.game.room(i + 1, de.rooms[plan.id].name));
+    await playAttempts(page, solve(readRoom(plan), plan.echoes)!);
+    const last = i === ROOMS.length - 1;
+    await expect(message(page)).toHaveText(last ? de.game.allSolved : de.game.solved);
+    await expectToFit(page);
+    await expect(page.locator(last ? '#home' : '#next')).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.locator('#progress')).toHaveText(de.start.progress(ROOMS.length, ROOMS.length));
+});
 
-  await page.clock.runFor(SECONDS * 1000 + 200);
-  await expect(page.locator('#result')).toHaveText(de.game.points(2));
-  await expect(page.locator('#record')).toHaveText(de.end.record);
-  await expect(page.locator('#again')).toBeFocused();
-  await expectToFit(page);
+test('buttons keep, take back and start again', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#play').click();
+  await expect(page.locator('#keep')).toBeDisabled();
+  await page.locator('#wait').click();
+  await press(page, attempt('RD'));
+  await expect(status(page)).toHaveText(de.game.status(0, 1, 3));
+  await page.locator('#undo').click();
+  await expect(status(page)).toHaveText(de.game.status(0, 1, 2));
+  await page.locator('#retry').click();
+  await expect(status(page)).toHaveText(de.game.status(0, 1, 0));
+  await press(page, attempt('RDD'));
+  await expect(page.locator('.plate')).toHaveClass(/pressed/);
+  await expect(page.locator('.door')).toHaveClass(/open/);
+  await page.locator('#keep').click();
+  await expect(status(page)).toHaveText(de.game.status(1, 1, 0));
+  await press(page, attempt('R'));
+  await expect(page.locator('#keep')).toBeDisabled();
+  await page.locator('#restart').click();
+  await expect(status(page)).toHaveText(de.game.status(0, 1, 0));
+  await expect(page.locator('.echo')).toHaveCount(0);
+});
 
-  await page.locator('#again').click();
-  await page.clock.runFor(SECONDS * 1000 + 200);
-  await expect(page.locator('#record')).toHaveText(de.end.best(2));
+test('a caught attempt can become an echo, as long as one is left', async ({ page }) => {
+  await page.goto('./');
+  await openRoom(page, 'bait');
+  await press(page, attempt('DDRRRR'));
+  await expect(message(page)).toHaveText(de.game.caught);
+  await expect(page.locator('#wait')).toBeHidden();
+  await expectToFit(page);
+  await page.locator('#keep').click();
+  await press(page, attempt('DDRRRR'));
+  await expect(page.locator('.guard')).toHaveClass(/busy/);
+  await expect(message(page)).toHaveText('');
+
+  await page.locator('#restart').click();
+  await press(page, attempt('U'));
+  await page.keyboard.press('e');
+  await press(page, attempt('DDRRRR'));
+  await expect(message(page)).toHaveText(de.game.caughtLast);
+  await expect(page.locator('#keep')).toBeDisabled();
+});
+
+test('swiping moves, a tap does not', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#play').click();
+  const box = (await page.locator('#board').boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const swipe = async (dx: number, dy: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy);
+    await page.mouse.up();
+  };
+  await swipe(3, 2);
+  await expect(status(page)).toHaveText(de.game.status(0, 1, 0));
+  await swipe(40, 5);
+  await swipe(4, 40);
+  await swipe(0, 40);
+  await expect(status(page)).toHaveText(de.game.status(0, 1, 3));
+  await expect(page.locator('.plate')).toHaveClass(/pressed/);
+});
+
+test.describe('with animations', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+  test('keeping an echo rewinds, and leaving meanwhile stops it', async ({ page }) => {
+    const now = Date.now();
+    await page.clock.install({ time: now });
+    await page.goto('./');
+    await page.clock.pauseAt(now + 60_000);
+    await page.locator('#play').click();
+    await press(page, attempt('RDD'));
+    await page.keyboard.press('e');
+    await press(page, attempt('R'));
+    await expect(page.locator('.echo')).toHaveCount(0);
+    await page.clock.runFor(1000);
+    await expect(page.locator('.echo')).toHaveCount(1);
+    await expect(status(page)).toHaveText(de.game.status(1, 1, 0));
+
+    await page.locator('#restart').click();
+    await press(page, attempt('RDD'));
+    await page.keyboard.press('e');
+    await page.locator('#home').click();
+    await page.locator('#play').click();
+    await page.clock.runFor(1000);
+    await expect(page.locator('.echo')).toHaveCount(0);
+  });
+});
+
+test('remembers solved rooms and ignores broken data', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#play').click();
+  await playAttempts(page, FIRST_ROOM);
+  await expect(message(page)).toHaveText(de.game.solved);
   await page.reload();
-  await expect(page.locator('#best')).toHaveText(de.end.best(2));
+  await expect(page.locator('#progress')).toHaveText(de.start.progress(1, ROOMS.length));
+  await expect(page.locator('#rooms .done')).toHaveCount(1);
+  await page.locator('#play').click();
+  await expect(page.locator('#room')).toHaveText(de.game.room(2, de.rooms[ROOMS[1].id].name));
+  await page.evaluate((key) => localStorage.setItem(key, '{"x":1}'), KEY + 'solved');
+  await page.reload();
+  await expect(page.locator('#progress')).toHaveText(de.start.progress(0, ROOMS.length));
 });
 
 test('starts in the language of the browser and remembers another one', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('h1')).toHaveText(de.title);
+  await expect(page.locator('#play')).toHaveText(de.start.play);
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await page.locator('#language').selectOption('en');
-  await expect(page.locator('h1')).toHaveText(en.title);
+  await expect(page.locator('#play')).toHaveText(en.start.play);
+  await expect(page.locator('#progress')).toHaveText(en.start.progress(0, ROOMS.length));
   await page.reload();
-  await expect(page.locator('h1')).toHaveText(en.title);
+  await expect(page.locator('#play')).toHaveText(en.start.play);
   await expect(page).toHaveTitle(en.title);
+  await page.locator('#play').click();
+  await expect(page.locator('#hint')).toHaveText(en.rooms.door.hint);
+  await expectToFit(page);
 });
 
 test.describe('without a translation', () => {
   test.use({ locale: 'fr-FR' });
   test('starts in English', async ({ page }) => {
     await page.goto('./');
-    await expect(page.locator('h1')).toHaveText(en.title);
+    await expect(page.locator('#play')).toHaveText(en.start.play);
   });
 });

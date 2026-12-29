@@ -5,25 +5,66 @@ import { ADDRESS } from '../src/address.ts';
 import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
-import { FIELDS, newRound, points, tap } from '../src/rules.ts';
+import { ROOMS } from '../src/rooms.ts';
+import { type Move, play, readRoom } from '../src/rules.ts';
+import { solve } from './solver.ts';
 
 const root = new URL('../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
 
 /* ---------- Rules ---------- */
+const moves = (text: string) => Array.from(text) as Move[];
+const last = <T>(list: T[]) => list.at(-1)!;
+const room = (echoes: number, ...map: string[]) => readRoom({ id: 'test', echoes, map });
 {
-  let round = newRound(Math.random);
-  for (let i = 0; i < 1000; i++) {
-    const before = round.lit;
-    round = tap(round, before, Math.random);
-    assert.notEqual(round.lit, before, 'the light always moves on');
-    assert.ok(round.lit >= 0 && round.lit < FIELDS);
+  const r = room(1, '########', '#S.a.AX#', '########');
+  const alone = last(play(r, [], moves('RRRRR')));
+  assert.deepEqual(alone.player, { x: 4, y: 1 }, 'the door closes once the plate is free');
+  const helped = last(play(r, [moves('RR')], moves('WRRRRR')));
+  assert.ok(helped.solved && helped.open.has('A'), 'an echo stays where its attempt ended');
+  assert.deepEqual(last(play(r, [], moves('ULD'))).player, r.start, 'walls stop');
+
+  const two = room(1, '######', '#Sa.a#', '#..AX#', '######');
+  assert.ok(!last(play(two, [], moves('R'))).open.has('A'), 'a door needs all its plates');
+  assert.ok(last(play(two, [moves('RRR')], moves('RWW'))).open.has('A'));
+}
+{
+  const r = room(1, '#########', '#S....G.#', '#.#######', '#X#######', '#########');
+  const states = play(r, [], moves('WWW'));
+  assert.deepEqual(
+    states.map((s) => s.guards[0]!.x),
+    [6, 5, 4, 3],
+    'a guard runs towards whoever is in view',
+  );
+  assert.ok(last(play(r, [], moves('RRR'))).caught);
+  const bait = last(play(r, [moves('RRR')], moves('WWWDD')));
+  assert.ok(bait.echoes[0]!.caught && bait.guards[0]!.busy && bait.solved, 'an echo keeps it busy');
+  const around = play(r, [], moves('DWWWW'));
+  assert.equal(around[1]!.guards[0]!.target, null, 'around the corner there is nothing to see');
+}
+
+/* ---------- Rooms ---------- */
+{
+  assert.equal(new Set(ROOMS.map((r) => r.id)).size, ROOMS.length);
+  for (const plan of ROOMS) {
+    const r = readRoom(plan);
+    const { id, map, echoes } = plan;
+    for (const row of map) assert.match(row, /^#[#.SXGa-cA-C]*#$/, `${id}: unknown sign or gap`);
+    assert.ok(
+      map.every((row) => row.length === r.width),
+      `${id}: all rows are equally long`,
+    );
+    assert.match(map[0] + map.at(-1)!, /^#+$/, `${id}: closed at the top and at the bottom`);
+    for (const door of map.join('').match(/[A-C]/g) ?? [])
+      assert.ok(
+        r.plates.some((p) => p.door === door),
+        `${id}: door ${door} has no plate`,
+      );
+    const solution = solve(r, echoes);
+    assert.ok(solution, `${id}: cannot be solved with ${echoes} echoes`);
+    assert.ok(last(play(r, solution.slice(0, -1), last(solution))).solved);
+    assert.equal(solve(r, echoes - 1), null, `${id}: can be solved with fewer echoes`);
   }
-  assert.equal(points(round), 1000);
-  const missed = tap(round, (round.lit + 1) % FIELDS, Math.random);
-  assert.equal(missed.lit, round.lit, 'after a miss the same field stays lit');
-  assert.equal(points(missed), 999);
-  assert.equal(points({ lit: 0, hits: 1, misses: 5 }), 0);
 }
 
 /* ---------- Languages ---------- */
