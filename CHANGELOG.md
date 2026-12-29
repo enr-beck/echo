@@ -2,6 +2,14 @@
 
 What players notice in Echo, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.5] - 2026-12-29 22:45 UTC - Tips and results to share
+
+### Added
+
+- Stuck in a room? The new button “Tip” first gives you an idea and then, if you want, the solution step by step. ([#10](https://github.com/enr-beck/echo/pull/10))
+- After solving a room you can copy your result and share it, with echoes, steps and the number of tips. ([#10](https://github.com/enr-beck/echo/pull/10))
+- The link in a shared result opens the room right away. ([#10](https://github.com/enr-beck/echo/pull/10))
+
 ## [0.1.4] - 2026-12-29 22:38 UTC - First here, then there
 
 ### Added

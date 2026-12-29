@@ -2,6 +2,14 @@
 
 Was sich für Spieler in Echo ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.5] - 2026-12-29 22:45 UTC - Tipps und Ergebnisse zum Teilen
+
+### Neu
+
+- Du kommst in einem Raum nicht weiter? Der neue Knopf „Tipp“ gibt dir erst einen Denkanstoß und dann, wenn du willst, die Lösung Schritt für Schritt.
+- Nach dem Lösen eines Raums kannst du dein Ergebnis kopieren und teilen, mit Echos, Schritten und der Anzahl der Tipps.
+- Der Link in einem geteilten Ergebnis öffnet direkt den Raum.
+
 ## [0.1.4] - 2026-12-29 22:38 UTC - Erst hier, dann dort
 
 ### Neu

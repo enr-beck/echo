@@ -5,8 +5,10 @@ import { ADDRESS } from '../src/address.ts';
 import { entryHtml, HEADING, KINDS, newer, parseChangelog } from '../src/changelog.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
+import { resultText } from '../src/result.ts';
 import { CHAPTERS, ROOMS } from '../src/rooms.ts';
 import { type Move, play, readRoom, SWITCH_DOORS } from '../src/rules.ts';
+import { tipsOf } from '../src/tips.ts';
 import { solve } from './solver.ts';
 
 const root = new URL('../', import.meta.url);
@@ -64,6 +66,24 @@ const room = (echoes: number, ...map: string[]) =>
   assert.ok(!run[2]!.flipped.size, 'without flipping it');
 }
 
+/* ---------- Tips and results ---------- */
+assert.deepEqual(tipsOf(LANGUAGES.en, 'An idea.', ['RRU', 'W']), [
+  'An idea.',
+  'Echo 1: 2× right, 1× up. Then “Keep echo”.',
+  'Finally: 1× wait.',
+]);
+{
+  const result = { room: '5. Bait', echoes: 2, steps: 24, tips: 1 };
+  assert.equal(
+    resultText(LANGUAGES.en, result, 'https://x/#bait'),
+    'Echo, room 5. Bait\n2 echoes, 24 steps, 1 tip\n👻👻 💡\nhttps://x/#bait',
+  );
+  assert.equal(
+    resultText(LANGUAGES.de, { ...result, echoes: 1, tips: 0 }, ''),
+    'Echo, Raum 5. Bait\n1 Echo, 24 Schritte, ohne Tipp\n👻',
+  );
+}
+
 /* ---------- Rooms ---------- */
 {
   const order = ROOMS.map((r) => CHAPTERS.indexOf(r.chapter));
@@ -96,6 +116,21 @@ const room = (echoes: number, ...map: string[]) =>
           signs.includes(door),
           `${id}: a switch needs both kinds of doors, and they need the switch`,
         );
+    const shown = plan.solution.map(moves);
+    assert.equal(shown.length, echoes + 1, `${id}: the shown solution uses all echoes`);
+    for (const [i, attempt] of shown.entries()) {
+      const run = play(r, shown.slice(0, i), attempt);
+      assert.equal(run.length, attempt.length + 1, `${id}: attempt ${i + 1} ends too early`);
+      attempt.forEach((move, t) => {
+        if (move !== 'W')
+          assert.notDeepEqual(
+            run[t]!.player,
+            run[t + 1]!.player,
+            `${id}: ${i + 1} runs into a wall`,
+          );
+      });
+      assert.equal(last(run).solved, i === echoes, `${id}: attempt ${i + 1}`);
+    }
     const solution = solve(r, echoes);
     assert.ok(solution, `${id}: cannot be solved with ${echoes} echoes`);
     assert.ok(last(play(r, solution.slice(0, -1), last(solution))).solved);

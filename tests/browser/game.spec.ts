@@ -2,8 +2,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../../src/lang/index.ts';
 import { type RoomId, ROOMS } from '../../src/rooms.ts';
-import { readRoom } from '../../src/rules.ts';
-import { solve } from '../solver.ts';
 import { expectToFit, KEY, watchErrors } from './helpers.ts';
 import { attempt, FIRST_ROOM, playAttempts, press } from './play.ts';
 
@@ -21,15 +19,13 @@ test.beforeEach(({ page }) => {
 });
 
 test('all rooms can be solved one after the other', async ({ page }) => {
-  /* The solver needs a few seconds for the large rooms. */
-  test.slow();
   await page.goto('./');
   await expectToFit(page);
   await expect(page.locator('#progress')).toHaveText(de.start.progress(0, ROOMS.length));
   await page.locator('#play').click();
   for (const [i, plan] of ROOMS.entries()) {
     await expect(page.locator('#room')).toHaveText(de.game.room(i + 1, de.rooms[plan.id].name));
-    await playAttempts(page, solve(readRoom(plan), plan.echoes)!);
+    await playAttempts(page, plan.solution.map(attempt));
     const last = i === ROOMS.length - 1;
     await expect(message(page)).toHaveText(last ? de.game.allSolved : de.game.solved);
     await expectToFit(page);
@@ -129,6 +125,61 @@ test('rooms come in chapters, and a switch flips its doors', async ({ page }) =>
   await expect(door('O')).not.toHaveClass(/open/);
   await page.keyboard.press('z');
   await expect(page.locator('.switch')).not.toHaveClass(/flipped/);
+});
+
+test('tips come one by one, and the result counts them', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./');
+  await openRoom(page, 'door');
+  const { tip } = de.rooms.door;
+  const { solution } = ROOMS[0];
+  const tips = page.locator('#tips p');
+  const button = page.locator('#tip');
+  await expect(tips).toHaveCount(0);
+  await expect(button).toHaveText(de.tips.idea);
+  await button.click();
+  await expect(tips).toHaveText([tip]);
+  await expect(button).toHaveText(de.tips.solution);
+  await page.keyboard.press('t');
+  await expect(tips).toHaveText([
+    tip,
+    de.tips.fromStart,
+    de.tips.attempt(1, '1× rechts, 2× runter'),
+  ]);
+  await expect(button).toHaveText(de.tips.more);
+  await button.click();
+  await expect(tips).toHaveCount(4);
+  await expect(button).toBeHidden();
+  await expectToFit(page);
+  /* Starting again does not hide that there were tips. */
+  await page.locator('#restart').click();
+  await expect(tips).toHaveCount(4);
+  await playAttempts(page, solution.map(attempt));
+  await expect(page.locator('#tips')).toBeHidden();
+  const text = de.result.text(de.game.room(1, de.rooms.door.name), 1, 12, 3);
+  await expect(page.locator('#result-text')).toHaveValue(`${text}\n👻 💡💡💡`);
+  await page.locator('#copy').click();
+  await expect(page.locator('#copy')).toHaveText(de.result.copied);
+  /* Windows turns the line breaks of the clipboard into its own. */
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.replaceAll('\r', '')).toBe(`${text}\n👻 💡💡💡`);
+  await expectToFit(page);
+  await page.locator('#next').click();
+  await expect(page.locator('#result')).toBeHidden();
+  await expect(tips).toHaveCount(0);
+});
+
+test('a shared link opens its room', async ({ page }) => {
+  await page.goto('./#unknown');
+  await expect(page.locator('#start')).toBeVisible();
+  await page.goto('./#bait');
+  const name = page.locator('#room');
+  const title = (id: RoomId) =>
+    de.game.room(ROOMS.findIndex((r) => r.id === id) + 1, de.rooms[id].name);
+  await expect(name).toHaveText(title('bait'));
+  await expect(page).toHaveURL(/\/$/);
+  await page.evaluate(() => (location.hash = '#swap'));
+  await expect(name).toHaveText(title('swap'));
 });
 
 test('swiping moves, a tap does not', async ({ page }) => {
