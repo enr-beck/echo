@@ -59,6 +59,10 @@ const de = {
       name: 'Ein Echo, zwei Aufgaben',
       hint: 'Nur ein Echo. Es muss zur richtigen Zeit die Platte wechseln, also plane Wartezeit ein.',
     },
+    shift: {
+      name: 'Erst hier, dann dort',
+      hint: 'Die erste Tür braucht zwei Echos, aber nur, bis du durch bist. Danach kann eins davon zur anderen Platte gehen. Lass es vorher ein paar Schritte warten.',
+    },
     bait: {
       name: 'Köder',
       hint: 'Auch ein Versuch, der beim Wächter endet, kann nützlich sein.',

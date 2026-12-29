@@ -56,6 +56,10 @@ const en: Texts = {
       name: 'One echo, two jobs',
       hint: 'Only one echo. It has to change plates at the right time, so plan some waiting.',
     },
+    shift: {
+      name: 'First here, then there',
+      hint: 'The first door needs two echoes, but only until you are through. Then one of them can go to the other plate. Let it wait a few steps first.',
+    },
     bait: { name: 'Bait', hint: 'Even an attempt that ends at the guard can be useful.' },
     behind: {
       name: 'Behind the door',

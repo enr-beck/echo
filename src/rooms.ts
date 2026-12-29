@@ -63,6 +63,20 @@ export const ROOMS = [
     ],
   },
   {
+    id: 'shift',
+    chapter: 'echoes',
+    echoes: 2,
+    map: [
+      '#############',
+      '#a...#...#..#',
+      '#....#...#..#',
+      '#S...A...B.X#',
+      '#....#...#..#',
+      '#a..b#...#..#',
+      '#############',
+    ],
+  },
+  {
     id: 'bait',
     chapter: 'echoes',
     echoes: 1,
