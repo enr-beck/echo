@@ -18,6 +18,17 @@ export interface Switch extends Position {
   /* Its sign in the map */
   sign: string;
 }
+/* Equal moves in a row, for example twice right, once up */
+export function runs(attempt: Attempt) {
+  const list: { move: Move; count: number }[] = [];
+  for (const move of attempt) {
+    const last = list.at(-1);
+    if (last?.move === move) last.count++;
+    else list.push({ move, count: 1 });
+  }
+  return list;
+}
+
 export interface Room {
   width: number;
   height: number;

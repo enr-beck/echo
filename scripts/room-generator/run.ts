@@ -57,7 +57,11 @@ if (!isMainThread) {
   writeFileSync(
     path.join(import.meta.dirname, 'best.json'),
     JSON.stringify(
-      best.map(({ plan, chains, double, baits }) => ({ ...plan, chains, double, baits })),
+      best.map(({ plan, solution, chains, double, baits }) => ({
+        ...plan,
+        solution: solution.map((attempt) => attempt.join('')),
+        ...{ chains, double, baits },
+      })),
       null,
       2,
     ) + '\n',

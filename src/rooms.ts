@@ -1,4 +1,4 @@
-/* The rooms. Names and hints are in src/lang/ under the same id. Solved rooms are saved under it, so it
+/* The rooms. Names, hints and tips are in src/lang/ under the same id. Solved rooms are saved under it, so it
    must not change.
    # wall, . floor, S start, X exit, G guard, a b c plates, A B C the doors that belong to them,
    1 2 switches, D E their doors that start closed, O P those that start open */
@@ -14,12 +14,18 @@ export interface Plan {
   map: readonly string[];
 }
 
+export interface SolvedPlan extends Plan {
+  /* The moves of each attempt, for the tips. All but the last one are kept as echoes. */
+  solution: readonly string[];
+}
+
 export const ROOMS = [
   {
     id: 'door',
     chapter: 'echoes',
     echoes: 1,
     map: ['###########', '#S..#.....#', '#...#.....#', '#.a.A...X.#', '#...#.....#', '###########'],
+    solution: ['RDD', 'RRDDRRRRR'],
   },
   {
     id: 'three',
@@ -34,6 +40,7 @@ export const ROOMS = [
       '#a....#.....#',
       '#############',
     ],
+    solution: ['UU', 'DD', 'RRRRRRRRR'],
   },
   {
     id: 'chain',
@@ -47,6 +54,7 @@ export const ROOMS = [
       '#....#....#...#',
       '###############',
     ],
+    solution: ['RDD', 'RRRDDRRRR', 'RRRDDRRRRRRRR'],
   },
   {
     id: 'timing',
@@ -61,6 +69,7 @@ export const ROOMS = [
       '#b...#....#...#',
       '###############',
     ],
+    solution: ['UUWWDDDD', 'RRRRRRRRRRR'],
   },
   {
     id: 'shift',
@@ -75,12 +84,14 @@ export const ROOMS = [
       '#a..b#...#..#',
       '#############',
     ],
+    solution: ['UU', 'DDWWRRR', 'RRRRRRRRRR'],
   },
   {
     id: 'bait',
     chapter: 'echoes',
     echoes: 1,
     map: ['#############', '###S#########', '###.#########', '#........G.X#', '#############'],
+    solution: ['DDRRR', 'DDRRRRRRRR'],
   },
   {
     id: 'behind',
@@ -94,6 +105,7 @@ export const ROOMS = [
       '#.....#########',
       '###############',
     ],
+    solution: ['RRD', 'RRDDRRRR', 'RRDDWWRRRRRRRRR'],
   },
   {
     id: 'last',
@@ -108,6 +120,7 @@ export const ROOMS = [
       '#...#...#..c.#..#',
       '#################',
     ],
+    solution: ['RDD', 'RRDDRRR', 'RRDDRRRRR', 'RRDDRRRRRRRRDD', 'RRDDWWWWRRRRRRRRRRRR'],
   },
   {
     id: 'swap',
@@ -120,6 +133,7 @@ export const ROOMS = [
       '#....#....#...#',
       '###############',
     ],
+    solution: ['RDWWWLR', 'RRRDRRRRRRRR'],
   },
   {
     id: 'errand',
@@ -134,6 +148,7 @@ export const ROOMS = [
       '#...#...#...#',
       '#############',
     ],
+    solution: ['RD', 'RRDRRRRRRRWWWLR', 'DDDRRWWWWWRRRRWRRR'],
   },
   {
     id: 'cross',
@@ -146,6 +161,7 @@ export const ROOMS = [
       '#.2.#..#..#..#.#',
       '################',
     ],
+    solution: ['RDWWWWLR', 'DDWWWWWWWR', 'RRDRRRRRRRRRRR'],
   },
   {
     id: 'lockout',
@@ -159,6 +175,7 @@ export const ROOMS = [
       '#.....D....O.X#',
       '###############',
     ],
+    solution: ['RDWWWWWWWLR', 'DDDRRRRRRRRRRRR'],
   },
   {
     id: 'relay',
@@ -171,7 +188,8 @@ export const ROOMS = [
       '#...#....#....#...#',
       '###################',
     ],
+    solution: ['RDWLRWWWWWWWLR', 'RRDWWWWWWWWWWWWRRRR', 'RRDRRWRURRDRRRURRWDRRR'],
   },
-] as const satisfies readonly Plan[];
+] as const satisfies readonly SolvedPlan[];
 
 export type RoomId = (typeof ROOMS)[number]['id'];

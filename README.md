@@ -36,7 +36,8 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/main.ts` | Start screen with the list of rooms, and entry point |
 | `src/rooms.ts`, `src/rules.ts` | The rooms as maps, and the rules |
 | `src/game.ts`, `src/board.ts` | The game on the page with all input, and the drawing of a room |
-| `tests/solver.ts` | Solves the rooms, for `npm test` and the browser tests |
+| `src/tips.ts`, `src/result.ts` | The tips of a room, and the result to share |
+| `tests/solver.ts` | Solves the rooms, for `npm test` |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
 | `src/store.ts` | What the browser remembers |
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under “What’s new?” |
@@ -48,7 +49,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
 
-**Adding a room:** add its map and chapter in `src/rooms.ts`, and its name and hint in all files of `src/lang/`. `npm test` then reports if it cannot be solved with its echoes, or if the solver needs fewer.
+**Adding a room:** add its map, chapter and solution in `src/rooms.ts`, and its name, hint and tip in all files of `src/lang/`. `npm test` then reports if it cannot be solved with its echoes, or if the solver needs fewer.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 

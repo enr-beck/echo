@@ -3,7 +3,9 @@ import { buildBoard, drawBoard } from './board.ts';
 import { texts } from './i18n.ts';
 import { type RoomId, ROOMS } from './rooms.ts';
 import { type Attempt, begin, type Move, play, readRoom, type Room, type State } from './rules.ts';
+import { linkTo, resultText } from './result.ts';
 import { load, save } from './store.ts';
+import { tipsOf } from './tips.ts';
 import { $, show } from './view.ts';
 
 const KEYS: Record<string, Move> = {
@@ -29,14 +31,65 @@ let kept: Attempt[] = [];
 let moves: Move[] = [];
 /* All states of the current attempt */
 let states: State[] = [];
+/* How many tips of this room are shown */
+let tips = 0;
 /* Set while an attempt is rewound */
 let rewind = 0;
 
+const plan = () => ROOMS[index] ?? ROOMS[0];
 const now = () => states.at(-1) ?? begin(room, kept);
 
 export function solvedRooms(): RoomId[] {
   const saved = load('solved');
   return Array.isArray(saved) ? ROOMS.map((r) => r.id).filter((id) => saved.includes(id)) : [];
+}
+
+function drawTips(solved: boolean) {
+  const { id, solution } = plan();
+  const all = tipsOf(texts, texts.rooms[id].tip, solution);
+  const shown = all.slice(0, tips);
+  /* The first tip is only an idea, the solution follows it. */
+  if (tips > 1) shown.splice(1, 0, texts.tips.fromStart);
+  $('tips').hidden = solved;
+  $('tips').replaceChildren(
+    ...shown.map((text) => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      return p;
+    }),
+  );
+  const { idea, solution: showSolution, more } = texts.tips;
+  $('tip').textContent = [idea, showSolution][tips] ?? more;
+  $('tip').hidden = solved || tips >= all.length;
+}
+
+function drawResult(solved: boolean) {
+  $('result').hidden = !solved;
+  if (!solved) return;
+  const { id } = plan();
+  $('copy').textContent = texts.result.copy;
+  $('result-text').setAttribute('aria-label', texts.result.label);
+  $('result-text', HTMLTextAreaElement).value = resultText(
+    texts,
+    {
+      room: texts.game.room(index + 1, texts.rooms[id].name),
+      echoes: kept.length,
+      steps: kept.reduce((sum, attempt) => sum + attempt.length, moves.length),
+      tips,
+    },
+    linkTo(id),
+  );
+}
+
+async function copyResult() {
+  const text = $('result-text', HTMLTextAreaElement);
+  text.select();
+  try {
+    await navigator.clipboard.writeText(text.value);
+    $('copy').textContent = texts.result.copied;
+  } catch {
+    /* The text stays selected, so it can be copied by hand. */
+  }
 }
 
 function draw() {
@@ -66,6 +119,8 @@ function draw() {
   $('undo').textContent = takesEcho ? texts.game.takeBack : texts.game.undo;
   $('undo', HTMLButtonElement).disabled = !moves.length && !takesEcho;
   $('retry').hidden = solved;
+  drawTips(solved);
+  drawResult(solved);
 }
 
 function startAttempt() {
@@ -82,13 +137,13 @@ export function stopRewind() {
 }
 
 export function openRoom(i: number) {
-  const plan = ROOMS[i];
-  if (!plan) return;
+  if (!ROOMS[i]) return;
   stopRewind();
   index = i;
-  room = readRoom(plan);
+  tips = 0;
+  room = readRoom(plan());
   kept = [];
-  const { name, hint } = texts.rooms[plan.id];
+  const { name, hint } = texts.rooms[plan().id];
   $('room').textContent = texts.game.room(i + 1, name);
   $('hint').textContent = hint;
   $('board').setAttribute('aria-label', texts.game.board(name));
@@ -103,7 +158,7 @@ function go(move: Move) {
   moves.push(move);
   states = play(room, kept, moves);
   if (now().solved) {
-    const { id } = ROOMS[index] ?? ROOMS[0];
+    const { id } = plan();
     save('solved', [...new Set([...solvedRooms(), id])]);
   }
   draw();
@@ -149,6 +204,20 @@ function undo() {
   draw();
 }
 
+/* Starting the room again does not make anyone forget the tips. */
+function restart() {
+  const shown = tips;
+  openRoom(index);
+  tips = shown;
+  draw();
+}
+
+function tip() {
+  if (now().solved || tips > plan().solution.length) return;
+  tips++;
+  draw();
+}
+
 function retry() {
   if (!rewind && !now().solved) startAttempt();
 }
@@ -167,6 +236,7 @@ function onKey(e: KeyboardEvent) {
     /* Holding the key goes back to the start, but does not take echoes back in passing. */
     if (!e.repeat || moves.length) undo();
   } else if (key === 'r') retry();
+  else if (key === 't' && !e.repeat) tip();
 }
 
 function prepareSwipe(board: HTMLElement) {
@@ -188,6 +258,7 @@ function prepareSwipe(board: HTMLElement) {
 }
 
 export function prepareGame() {
+  $('copy').onclick = () => void copyResult();
   addEventListener('keydown', onKey);
   prepareSwipe($('board'));
   const actions = {
@@ -195,7 +266,8 @@ export function prepareGame() {
     undo,
     retry,
     wait: () => go('W'),
-    restart: () => openRoom(index),
+    restart,
+    tip,
     next: () => openRoom(index + 1),
   };
   for (const [id, action] of Object.entries(actions))

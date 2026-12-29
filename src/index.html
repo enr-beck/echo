@@ -56,13 +56,19 @@
       <p id="hint"></p>
       <div id="board" tabindex="0" role="img"></div>
       <p id="message" role="status"></p>
+      <div id="tips" role="status"></div>
       <div id="controls">
         <button type="button" class="go" id="next" data-t="game.next"></button>
         <button type="button" class="go" id="keep" data-t="game.keep"></button>
         <button type="button" id="wait" data-t="game.wait"></button>
+        <button type="button" id="tip"></button>
         <button type="button" id="undo"></button>
         <button type="button" id="retry" data-t="game.retry"></button>
         <button type="button" id="restart" data-t="game.restart"></button>
+      </div>
+      <div id="result" hidden>
+        <textarea id="result-text" readonly rows="4"></textarea>
+        <button type="button" id="copy"></button>
       </div>
       <details id="help">
         <summary data-t="help.title"></summary>

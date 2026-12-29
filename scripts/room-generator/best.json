@@ -10,6 +10,11 @@
       "#.B.Ab#",
       "#######"
     ],
+    "solution": [
+      "DWD",
+      "DDLLLL",
+      "DDLLLLUU"
+    ],
     "chains": 1,
     "double": 1,
     "baits": 1
@@ -25,6 +30,11 @@
       "#...X#...##bSa#",
       "###############"
     ],
+    "solution": [
+      "RWWLL",
+      "LUULLL",
+      "LUULLLLLLLDD"
+    ],
     "chains": 1,
     "double": 1,
     "baits": 1
@@ -38,6 +48,11 @@
       "#a.#Sc#.#.#X.#",
       "#.bC..A...B..#",
       "##############"
+    ],
+    "solution": [
+      "R",
+      "DLLLURD",
+      "LLLRDRRRRRRU"
     ],
     "chains": 1,
     "double": 1,
@@ -55,6 +70,11 @@
       "##B#####",
       "#....X.#",
       "########"
+    ],
+    "solution": [
+      "URU",
+      "LLLLUL",
+      "LLLLLLDDRRR"
     ],
     "chains": 1,
     "double": 1,
@@ -74,6 +94,11 @@
       "#.#..#.#",
       "########"
     ],
+    "solution": [
+      "R",
+      "RRWWL",
+      "LLLRUULLL"
+    ],
     "chains": 0,
     "double": 1,
     "baits": 1
@@ -89,6 +114,11 @@
       "#G...B.X##",
       "##########"
     ],
+    "solution": [
+      "LL",
+      "LLWWWWL",
+      "LLLRULDDRRRRRR"
+    ],
     "chains": 0,
     "double": 1,
     "baits": 1
@@ -103,6 +133,12 @@
       "##C######A#",
       "#c...Ba..S#",
       "###########"
+    ],
+    "solution": [
+      "LLL",
+      "LRRUU",
+      "LLLLLLLLLL",
+      "LLLLLLLLLUUU"
     ],
     "chains": 2,
     "double": 1,
@@ -120,6 +156,11 @@
       "#..#...#..a.#",
       "#..#...#....#",
       "#############"
+    ],
+    "solution": [
+      "U",
+      "DDWLLU",
+      "LLDLLLLLLLUU"
     ],
     "chains": 0,
     "double": 1,
@@ -140,6 +181,11 @@
       "#.#S.#",
       "######"
     ],
+    "solution": [
+      "RUUUU",
+      "RUUUUULD",
+      "RUUUULLLDDD"
+    ],
     "chains": 0,
     "double": 1,
     "baits": 0
@@ -153,6 +199,12 @@
       "#.X#aB..b.#..#",
       "#..AG#...SA..#",
       "##############"
+    ],
+    "solution": [
+      "LU",
+      "LLLULL",
+      "LLLULL",
+      "LLLULLDLLU"
     ],
     "chains": 2,
     "double": 0,

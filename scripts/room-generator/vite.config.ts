@@ -4,9 +4,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-import type { Plan } from '../../src/rooms.ts';
+import type { SolvedPlan } from '../../src/rooms.ts';
 
-interface Found extends Plan {
+interface Found extends SolvedPlan {
   chains: number;
   double: number;
   baits: number;
@@ -17,8 +17,18 @@ const found = JSON.parse(
 ) as Found[];
 
 const TEXTS = {
-  de: { chains: 'Kettenreaktion', double: 'Doppelte Aufgabe', baits: 'Köder', none: 'Einfach' },
-  en: { chains: 'Chain reaction', double: 'Two jobs', baits: 'Bait', none: 'Simple' },
+  de: {
+    chains: ['Kettenreaktion', 'Ein Echo hält einem anderen eine Tür auf.'],
+    double: ['Doppelte Aufgabe', 'Ein Echo wird nacheinander an zwei Stellen gebraucht.'],
+    baits: ['Köder', 'Ein Echo lässt sich absichtlich fangen.'],
+    none: ['Einfach', 'Jedes Echo hat genau eine Aufgabe.'],
+  },
+  en: {
+    chains: ['Chain reaction', 'One echo holds a door open for another one.'],
+    double: ['Two jobs', 'One echo is needed in two places, one after the other.'],
+    baits: ['Bait', 'One echo gets caught on purpose.'],
+    none: ['Simple', 'Every echo has exactly one job.'],
+  },
 };
 
 function roomTexts(language: keyof typeof TEXTS) {
@@ -26,8 +36,10 @@ function roomTexts(language: keyof typeof TEXTS) {
   return Object.fromEntries(
     found.map((room) => {
       const kinds = (['chains', 'double', 'baits'] as const).filter((kind) => room[kind]);
-      const hint = kinds.map((kind) => names[kind]).join(', ') || names.none;
-      return [room.id, { name: room.id.replace('seed-', 'Seed '), hint }];
+      const about = kinds.length ? kinds.map((kind) => names[kind]) : [names.none];
+      const hint = about.map(([name]) => name).join(', ');
+      const tip = about.map(([, text]) => text).join(' ');
+      return [room.id, { name: room.id.replace('seed-', 'Seed '), hint, tip }];
     }),
   );
 }

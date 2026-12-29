@@ -171,6 +171,30 @@ body:has(#game:not([hidden], .solved)) #update {
   margin: 8px 0;
   font-weight: 600;
 }
+#tips p {
+  max-width: 65ch;
+  margin: 0 0 8px;
+}
+#result {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: 440px;
+  margin-top: 20px;
+}
+#result[hidden] {
+  display: none;
+}
+#result-text {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
 #controls {
   display: flex;
   flex-wrap: wrap;

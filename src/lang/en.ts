@@ -31,6 +31,24 @@ const en: Texts = {
     caught: 'Caught! Even this attempt can become an echo.',
     caughtLast: 'Caught! Try again.',
   },
+  tips: {
+    idea: 'Tip (T)',
+    solution: 'Show the solution (T)',
+    more: 'More of the solution (T)',
+    fromStart:
+      'The solution starts without echoes. If you already have some, begin with “Restart room”.',
+    attempt: (n, way) => `Echo ${n}: ${way}. Then “Keep echo”.`,
+    last: (way) => `Finally: ${way}.`,
+    step: (n, move) => `${n}× ${move}`,
+    moves: { L: 'left', R: 'right', U: 'up', D: 'down', W: 'wait' },
+  },
+  result: {
+    label: 'Your result to share',
+    copy: 'Copy result',
+    copied: 'Copied',
+    text: (room, echoes, steps, tips) =>
+      `Echo, room ${room}\n${echoes === 1 ? '1 echo' : `${echoes} echoes`}, ${steps} steps, ${tips ? (tips === 1 ? '1 tip' : `${tips} tips`) : 'no tips'}`,
+  },
   help: {
     title: 'How to play',
     move: 'Move with the arrow keys or WASD, or swipe across the board. Things only happen when you move or wait.',
@@ -46,45 +64,67 @@ const en: Texts = {
     door: {
       name: 'Open the door',
       hint: 'The door closes as soon as you leave the plate. Stand on it and keep that as an echo.',
+      tip: 'Step on the round plate and press E. Your echo then goes there, and the door stays open.',
     },
     three: {
       name: 'Three of you',
       hint: 'Two plates with the same sign have to be pressed at the same time.',
+      tip: 'Send one echo to each of the two plates. You go straight ahead through the door.',
     },
-    chain: { name: 'Chain reaction', hint: 'Echoes can hold doors open for each other, too.' },
+    chain: {
+      name: 'Chain reaction',
+      hint: 'Echoes can hold doors open for each other, too.',
+      tip: 'The first echo holds the door with the circle open. The second one walks through it and stands on the plate with the square.',
+    },
     timing: {
       name: 'One echo, two jobs',
       hint: 'Only one echo. It has to change plates at the right time, so plan some waiting.',
+      tip: 'Step on the plate with the circle, wait there for a moment and then go to the one with the square. Only then keep the echo.',
     },
     shift: {
       name: 'First here, then there',
       hint: 'The first door needs two echoes, but only until you are through. Then one of them can go to the other plate. Let it wait a few steps first.',
+      tip: 'The first echo stays on the plate with the circle at the top. The second one waits on the other at the bottom and then goes right to the square.',
     },
-    bait: { name: 'Bait', hint: 'Even an attempt that ends at the guard can be useful.' },
+    bait: {
+      name: 'Bait',
+      hint: 'Even an attempt that ends at the guard can be useful.',
+      tip: 'Run into the guard on purpose and keep the attempt. While it is busy with the echo, you get past it.',
+    },
     behind: {
       name: 'Behind the door',
       hint: 'One holds the door open, one makes a sacrifice.',
+      tip: 'The second echo runs through the door to the guard. Wait until the echo is caught before you go through yourself.',
     },
-    last: { name: 'All together', hint: 'Three doors, one guard and four echoes.' },
+    last: {
+      name: 'All together',
+      hint: 'Three doors, one guard and four echoes.',
+      tip: 'Two echoes stand on the first two plates, one distracts the guard. The fourth walks past it to the plate with the triangle.',
+    },
     swap: {
       name: 'Back and forth',
       hint: 'When one door opens, the other one closes. An echo can flip the switch a second time.',
+      tip: 'The echo flips the switch, waits, steps aside and back on it. Meanwhile you walk through the first door.',
     },
     errand: {
       name: 'The detour',
       hint: 'The switch is far away from the exit, and the way there needs a plate.',
+      tip: 'The first echo holds the door with the circle open, the second one flips the switch and flips it again later. You wait in front of the lower door.',
     },
     cross: {
       name: 'Crossed over',
       hint: 'Two switches and four doors. Keep an eye on which doors are open.',
+      tip: 'One echo for each switch. The one with the diamond is flipped twice, the one with the cross only once, and not before you are through the second door.',
     },
     lockout: {
       name: 'Locked out',
       hint: 'The guard has already seen you. Shut the door in front of it, but it will not stay shut forever.',
+      tip: 'The echo flips the switch at once and locks the guard out. As soon as you are through the lower left door, it flips the switch again.',
     },
     relay: {
       name: 'Relay race',
       hint: 'A switch, a plate and a guard. Every echo has its moment.',
+      tip: 'One echo only works the switch, the other one goes to the plate late. You lure the guard into the middle part yourself and walk around it.',
     },
   },
   changelog: {
