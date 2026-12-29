@@ -14,6 +14,10 @@ export interface Plate extends Position {
   /* The door it belongs to, as in the map */
   door: string;
 }
+export interface Switch extends Position {
+  /* Its sign in the map */
+  sign: string;
+}
 export interface Room {
   width: number;
   height: number;
@@ -21,6 +25,7 @@ export interface Room {
   start: Position;
   exit: Position;
   plates: Plate[];
+  switches: Switch[];
   guards: Position[];
   echoes: number;
 }
@@ -38,6 +43,8 @@ export interface State {
   player: Position;
   echoes: Echo[];
   guards: Guard[];
+  /* Signs of the switches that are flipped */
+  flipped: ReadonlySet<string>;
   open: ReadonlySet<string>;
   caught: boolean;
   solved: boolean;
@@ -53,7 +60,12 @@ const STEPS: Record<Move, Position> = {
 
 export const same = (a: Position, b: Position) => a.x === b.x && a.y === b.y;
 export const tile = (room: Pick<Room, 'map'>, x: number, y: number) => room.map[y]?.[x] ?? '#';
-export const isDoor = (sign: string) => /^[A-C]$/.test(sign);
+/* A switch has one kind of door that starts closed, and one that starts open. */
+export const SWITCH_DOORS: Readonly<Record<string, { closed: string; open: string }>> = {
+  1: { closed: 'D', open: 'O' },
+  2: { closed: 'E', open: 'P' },
+};
+export const isDoor = (sign: string) => /^[A-EOP]$/.test(sign);
 
 export function readRoom({ map, echoes }: Plan): Room {
   const found: Record<string, Position[]> = {};
@@ -66,9 +78,12 @@ export function readRoom({ map, echoes }: Plan): Room {
   const plates = ['a', 'b', 'c'].flatMap((sign) =>
     (found[sign] ?? []).map((at) => ({ ...at, door: sign.toUpperCase() })),
   );
+  const switches = Object.keys(SWITCH_DOORS).flatMap((sign) =>
+    (found[sign] ?? []).map((at) => ({ ...at, sign })),
+  );
   const width = map[0]?.length ?? 0;
   return {
-    ...{ width, height: map.length, map, start, exit, plates, echoes },
+    ...{ width, height: map.length, map, start, exit, plates, switches, echoes },
     guards: found.G ?? [],
   };
 }
@@ -76,21 +91,40 @@ export function readRoom({ map, echoes }: Plan): Room {
 export const isPressed = (plate: Position, { player, echoes }: Pick<State, 'player' | 'echoes'>) =>
   same(player, plate) || echoes.some((e) => !e.caught && same(e, plate));
 
-/* A door is open as long as someone stands on each of its plates. */
-function openDoors(room: Room, state: Pick<State, 'player' | 'echoes'>) {
+/* Every step onto a switch flips it, so two at once cancel each other out. Standing on it does nothing. */
+function flip(room: Room, before: State, after: Pick<State, 'player' | 'echoes'>) {
+  const flipped = new Set(before.flipped);
+  const steps = [
+    { from: before.player, to: after.player },
+    ...before.echoes.map((from, i) => ({ from, to: after.echoes[i] ?? from })),
+  ];
+  for (const { from, to } of steps) {
+    const sign = same(from, to) ? undefined : room.switches.find((s) => same(s, to))?.sign;
+    if (sign && !flipped.delete(sign)) flipped.add(sign);
+  }
+  return flipped;
+}
+
+/* A door with plates is open as long as someone stands on each of them, one with a switch depends on it. */
+function openDoors(room: Room, state: Pick<State, 'player' | 'echoes' | 'flipped'>) {
   const closed = new Set(room.plates.filter((p) => !isPressed(p, state)).map((p) => p.door));
-  return new Set(room.plates.map((p) => p.door).filter((door) => !closed.has(door)));
+  const open = new Set(room.plates.map((p) => p.door).filter((door) => !closed.has(door)));
+  for (const [sign, doors] of Object.entries(SWITCH_DOORS))
+    open.add(state.flipped.has(sign) ? doors.closed : doors.open);
+  return open;
 }
 
 export function begin(room: Room, kept: readonly Attempt[]): State {
   const player = room.start;
   const echoes = kept.map(() => ({ ...room.start, caught: false }));
+  const flipped = new Set<string>();
   return {
     turn: 0,
     player,
     echoes,
     guards: room.guards.map((g) => ({ ...g, target: null, busy: false })),
-    open: openDoors(room, { player, echoes }),
+    flipped,
+    open: openDoors(room, { player, echoes, flipped }),
     caught: false,
     solved: false,
   };
@@ -165,6 +199,7 @@ export function step(room: Room, kept: readonly Attempt[], before: State, move: 
       e.caught ? e : moved(room, before.open, e, kept[i]?.[before.turn] ?? 'W'),
     ),
   };
+  state = { ...state, flipped: flip(room, before, state) };
   state = grab(state);
   state = { ...state, open: openDoors(room, state) };
   const seen = state;

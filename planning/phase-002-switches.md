@@ -23,29 +23,30 @@ Out of scope: crates, the remaining rooms of the campaign, the daily room, sound
 
 ## Rooms
 
-Rough ideas, in this order. The solver decides on the number of echoes, and the maps may change.
+In this order. The solver finds none of them with fewer echoes.
 
-1. **Switch:** one switch, a pair of doors, one echo that comes back to the switch in time
-2. **Plate and switch:** a plate holds the way to the switch open
-3. **Both switches:** two switches whose doors get in each other’s way
-4. **Locked out:** a switch shuts a door in front of a guard
-5. **Everything together:** switches, plates and a guard
+1. **Back and forth** (`swap`, 1 echo): one switch, a pair of doors, an echo flips it a second time
+2. **The detour** (`errand`, 2 echoes): a plate holds the way to the switch open
+3. **Crossed over** (`cross`, 2 echoes): two switches whose doors get in each other’s way
+4. **Locked out** (`lockout`, 1 echo): a switch shuts a door in front of a guard
+5. **Relay race** (`relay`, 2 echoes): switch, plate and guard together
 
 ## Work packages
 
-- [ ] Rules in `src/rules.ts`: state of the switches, both kinds of doors, checked in `tests/check.ts`
-- [ ] Solver: the switches belong to the state, and echoes that step on a switch, wait and step on it again are useful too
-- [ ] Rooms in `src/rooms.ts` with their chapter. The ids of the first seven stay, so that solved rooms stay solved
-- [ ] View: switch in both positions, both kinds of doors. Which door belongs to which switch has to be clear without colours
-- [ ] Chapters in the list of rooms, texts and help in all files of `src/lang/`
-- [ ] Browser test in `tests/browser/`, all twelve rooms are played through
-- [ ] Both changelogs
-- [ ] `README.md` still right
+- [x] Rules in `src/rules.ts`: state of the switches, both kinds of doors, checked in `tests/check.ts`
+- [x] Solver: the switches belong to the state, and echoes that step on a switch, wait and step on it again are useful too
+- [x] Rooms in `src/rooms.ts` with their chapter. The ids of the first seven stay, so that solved rooms stay solved
+- [x] View: switch in both positions, both kinds of doors. Which door belongs to which switch has to be clear without colours
+- [x] Chapters in the list of rooms, texts and help in all files of `src/lang/`
+- [x] Browser test in `tests/browser/`, all twelve rooms are played through
+- [x] Both changelogs
+- [x] `README.md` still right
 - [ ] Enrico plays the new rooms before more are made
 
 ## Status log
 
 - 2026-12-29: Phase created. The rule was tried in a throwaway copy: the solver handles switches, the seven existing rooms keep their solutions, and a sketch with switch, plate and guard took about 2.5 seconds.
+- 2026-12-29: Switches, chapters and five rooms built. All checks pass, with 38 browser tests that play all twelve rooms. Only the solver has played the rooms so far.
 
 ## Open items
 

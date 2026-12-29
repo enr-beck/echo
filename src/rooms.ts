@@ -1,9 +1,14 @@
 /* The rooms. Names and hints are in src/lang/ under the same id. Solved rooms are saved under it, so it
    must not change.
-   # wall, . floor, S start, X exit, G guard, a b c plates, A B C the doors that belong to them */
+   # wall, . floor, S start, X exit, G guard, a b c plates, A B C the doors that belong to them,
+   1 2 switches, D E their doors that start closed, O P those that start open */
+
+export const CHAPTERS = ['echoes', 'switches'] as const;
+export type Chapter = (typeof CHAPTERS)[number];
 
 export interface Plan {
   id: string;
+  chapter: Chapter;
   /* How many echoes may be kept */
   echoes: number;
   map: readonly string[];
@@ -12,11 +17,13 @@ export interface Plan {
 export const ROOMS = [
   {
     id: 'door',
+    chapter: 'echoes',
     echoes: 1,
     map: ['###########', '#S..#.....#', '#...#.....#', '#.a.A...X.#', '#...#.....#', '###########'],
   },
   {
     id: 'three',
+    chapter: 'echoes',
     echoes: 2,
     map: [
       '#############',
@@ -30,6 +37,7 @@ export const ROOMS = [
   },
   {
     id: 'chain',
+    chapter: 'echoes',
     echoes: 2,
     map: [
       '###############',
@@ -42,6 +50,7 @@ export const ROOMS = [
   },
   {
     id: 'timing',
+    chapter: 'echoes',
     echoes: 1,
     map: [
       '###############',
@@ -55,11 +64,13 @@ export const ROOMS = [
   },
   {
     id: 'bait',
+    chapter: 'echoes',
     echoes: 1,
     map: ['#############', '###S#########', '###.#########', '#........G.X#', '#############'],
   },
   {
     id: 'behind',
+    chapter: 'echoes',
     echoes: 2,
     map: [
       '###############',
@@ -72,6 +83,7 @@ export const ROOMS = [
   },
   {
     id: 'last',
+    chapter: 'echoes',
     echoes: 4,
     map: [
       '#################',
@@ -81,6 +93,69 @@ export const ROOMS = [
       '#...#...#....#..#',
       '#...#...#..c.#..#',
       '#################',
+    ],
+  },
+  {
+    id: 'swap',
+    chapter: 'switches',
+    echoes: 1,
+    map: [
+      '###############',
+      '#S...#....#...#',
+      '#.1..D....O.X.#',
+      '#....#....#...#',
+      '###############',
+    ],
+  },
+  {
+    id: 'errand',
+    chapter: 'switches',
+    echoes: 2,
+    map: [
+      '#############',
+      '#S..#.......#',
+      '#.a.A.....1.#',
+      '#...#########',
+      '#...D...O.X.#',
+      '#...#...#...#',
+      '#############',
+    ],
+  },
+  {
+    id: 'cross',
+    chapter: 'switches',
+    echoes: 2,
+    map: [
+      '################',
+      '#S..#..#..#..#.#',
+      '#.1.D..P..O..EX#',
+      '#.2.#..#..#..#.#',
+      '################',
+    ],
+  },
+  {
+    id: 'lockout',
+    chapter: 'switches',
+    echoes: 1,
+    map: [
+      '###############',
+      '#S....O...G...#',
+      '#.1...#.......#',
+      '#.....#########',
+      '#.....D....O.X#',
+      '###############',
+    ],
+  },
+  {
+    id: 'relay',
+    chapter: 'switches',
+    echoes: 2,
+    map: [
+      '###################',
+      '#S..#....#....#...#',
+      '#.1.D..a.O..G.A.X.#',
+      '#...#....#....#...#',
+      '###################',
     ],
   },
 ] as const satisfies readonly Plan[];

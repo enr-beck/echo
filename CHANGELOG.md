@@ -2,6 +2,18 @@
 
 What players notice in Echo, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.3] - 2026-12-29 22:09 UTC - Switches
+
+### Added
+
+- Five new rooms with switches. A switch flips when you or an echo step on it: some doors open, others close. ([#7](https://github.com/enr-beck/echo/pull/7))
+
+### Changed
+
+- The list of rooms is divided into chapters. ([#7](https://github.com/enr-beck/echo/pull/7))
+- Open doors still show their sign, so you can see what they belong to. ([#7](https://github.com/enr-beck/echo/pull/7))
+- Room 7 is now called “All together”, because it is no longer the last one. ([#7](https://github.com/enr-beck/echo/pull/7))
+
 ## [0.1.2] - 2026-12-29 21:49 UTC - Take back an echo
 
 ### Added

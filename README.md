@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/enr-beck/echo/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/echo/actions/workflows/ci.yml)
 
-A turn-based puzzle game on a grid. Every attempt can stay behind as an echo that repeats all its steps: echoes hold doors open and distract guards, so you solve each room together with your earlier selves.
+A turn-based puzzle game on a grid. Every attempt can stay behind as an echo that repeats all its steps: echoes hold doors open, flip switches and distract guards, so you solve each room together with your earlier selves.
 
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
@@ -45,7 +45,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
 
-**Adding a room:** add its map in `src/rooms.ts`, and its name and hint in all files of `src/lang/`. `npm test` then reports if it cannot be solved with its echoes, or if the solver needs fewer.
+**Adding a room:** add its map and chapter in `src/rooms.ts`, and its name and hint in all files of `src/lang/`. `npm test` then reports if it cannot be solved with its echoes, or if the solver needs fewer.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
 

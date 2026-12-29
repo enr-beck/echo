@@ -36,9 +36,12 @@ const en: Texts = {
     move: 'Move with the arrow keys or WASD, or swipe across the board. Things only happen when you move or wait.',
     echo: '“Keep echo” rewinds to the start. Your echo then repeats each of your steps and stays where it ends. If it was the wrong one, take it back at the start of your next attempt.',
     door: 'A door is open as long as someone stands on every plate with its sign.',
+    switch:
+      'A switch flips as soon as someone steps on it, and then stays that way. It opens all closed doors with its sign and closes all open ones. Guards do not set it off.',
     guard:
       'Guards run towards the nearest one they see in a straight line. A guard who catches an echo is busy.',
   },
+  chapters: { echoes: 'Echoes', switches: 'Switches' },
   rooms: {
     door: {
       name: 'Open the door',
@@ -58,7 +61,27 @@ const en: Texts = {
       name: 'Behind the door',
       hint: 'One holds the door open, one makes a sacrifice.',
     },
-    last: { name: 'The last room', hint: 'Three doors, one guard and four echoes.' },
+    last: { name: 'All together', hint: 'Three doors, one guard and four echoes.' },
+    swap: {
+      name: 'Back and forth',
+      hint: 'When one door opens, the other one closes. An echo can flip the switch a second time.',
+    },
+    errand: {
+      name: 'The detour',
+      hint: 'The switch is far away from the exit, and the way there needs a plate.',
+    },
+    cross: {
+      name: 'Crossed over',
+      hint: 'Two switches and four doors. Keep an eye on which doors are open.',
+    },
+    lockout: {
+      name: 'Locked out',
+      hint: 'The guard has already seen you. Shut the door in front of it, but it will not stay shut forever.',
+    },
+    relay: {
+      name: 'Relay race',
+      hint: 'A switch, a plate and a guard. Every echo has its moment.',
+    },
   },
   changelog: {
     title: 'What’s new?',
