@@ -17,6 +17,7 @@
     "icons": "node scripts/icons.ts",
     "rooms:generate": "node scripts/room-generator/run.ts",
     "rooms:play": "vite --config scripts/room-generator/vite.config.ts",
+    "website": "node scripts/website.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
