@@ -29,6 +29,8 @@ What players notice in Echo, newest version first. The game shows this file unde
 
 ## [0.1.3] - 2026-12-29 22:09 UTC - Switches
 
+<!-- highlight -->
+
 ### Added
 
 - Five new rooms with switches. A switch flips when you or an echo step on it: some doors open, others close. ([#7](https://github.com/enr-beck/echo/pull/7))
@@ -46,6 +48,8 @@ What players notice in Echo, newest version first. The game shows this file unde
 - Kept the wrong echo? Take it back at the start of your next attempt and carry on with its steps, without starting the room again. ([#3](https://github.com/enr-beck/echo/pull/3))
 
 ## [0.1.1] - 2026-12-29 21:44 UTC - Seven rooms full of echoes
+
+<!-- highlight -->
 
 ### Added
 
