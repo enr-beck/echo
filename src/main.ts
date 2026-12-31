@@ -1,3 +1,4 @@
+import './arrival.ts';
 import { openRoom, prepareGame, solvedRooms, stopRewind } from './game.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { startServiceWorker, version } from './pwa.ts';

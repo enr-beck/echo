@@ -2,6 +2,12 @@
 
 Was sich für Spieler in „Ich war schon hier“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.8] - 2026-12-31 01:04 UTC - Eine neue Adresse
+
+### Geändert
+
+- Das Spiel zieht um nach i-was-here-before-me.softcapgames.com. Die alte Adresse bringt dich dorthin, samt Fortschritt und Einstellungen.
+
 ## [0.1.7] - 2026-12-31 00:35 UTC - Ein neuer Name
 
 ### Geändert

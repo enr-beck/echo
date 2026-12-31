@@ -2,6 +2,12 @@
 
 What players notice in I Was Here Before Me, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.8] - 2026-12-31 01:04 UTC - A new address
+
+### Changed
+
+- The game is moving to i-was-here-before-me.softcapgames.com. The old address will take you there, along with your progress and your settings. ([#16](https://github.com/enr-beck/i-was-here-before-me/pull/16))
+
 ## [0.1.7] - 2026-12-31 00:35 UTC - A new name
 
 ### Changed
