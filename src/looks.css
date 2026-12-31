@@ -257,6 +257,10 @@
   .go:active:not(:disabled) {
     translate: 5px 5px;
   }
+  #update {
+    border-bottom: 3px solid var(--ink);
+    box-shadow: none;
+  }
   #play {
     width: calc(100% - 5px);
   }

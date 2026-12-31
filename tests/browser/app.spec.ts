@@ -54,6 +54,10 @@ test('points out a new version, but not within a room', async ({ page, server },
 
   await playAttempts(page, FIRST_ROOM);
   await expect(notice).toBeVisible();
+  /* Also after scrolling, on the longest page */
+  await page.locator('#home').click();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator('#reload')).toBeInViewport({ ratio: 1 });
   await page.locator('#reload').click();
   await expect(page.locator('#version')).toHaveText(LANGUAGES.de.start.version('newe'));
   await expect(notice).toBeHidden();

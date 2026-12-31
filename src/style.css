@@ -175,15 +175,20 @@ footer {
   font-size: 15px;
 }
 
-/* The notice about a new version waits until the room is solved */
+/* The notice about a new version waits until the room is solved. It stays visible while scrolling */
 #update {
+  position: sticky;
+  z-index: 2;
+  top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 8px 16px;
+  padding: 10px 16px 14px;
   background: var(--card);
+  box-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
+  font-weight: 600;
 }
 body:has(#game:not([hidden], .solved)) #update {
   display: none;

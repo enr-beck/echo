@@ -2,6 +2,12 @@
 
 What players notice in I Was Here Before Me, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.11] - 2026-12-31 04:09 UTC - New versions are easier to notice
+
+### Changed
+
+- The notice about a new version has a button that stands out, and it stays visible while you scroll. ([#20](https://github.com/enr-beck/i-was-here-before-me/pull/20))
+
 ## [0.1.10] - 2026-12-31 04:03 UTC - Three looks to choose from
 
 <!-- highlight -->
