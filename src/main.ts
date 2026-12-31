@@ -2,14 +2,18 @@ import './arrival.ts';
 import { openRoom, prepareGame, solvedRooms, stopRewind } from './game.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { startServiceWorker, version } from './pwa.ts';
+import { drawPictures } from './pictures.ts';
 import { CHAPTERS, type RoomId, ROOMS } from './rooms.ts';
 import { $, show } from './view.ts';
 import { drawUnread } from './whats-new.ts';
 
-function roomButton(i: number, id: RoomId, solved: boolean) {
+/* The first unsolved room, or -1 if all are solved */
+const nextRoom = (solved = solvedRooms()) => ROOMS.findIndex(({ id }) => !solved.includes(id));
+
+function roomButton(i: number, id: RoomId, solved: boolean, next: boolean) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = solved ? 'done' : '';
+  button.className = solved ? 'done' : next ? 'next' : '';
   button.textContent = String(i + 1);
   button.setAttribute('aria-label', texts.start.room(i + 1, texts.rooms[id].name, solved));
   button.onclick = () => openRoom(i);
@@ -18,14 +22,20 @@ function roomButton(i: number, id: RoomId, solved: boolean) {
 
 function drawRooms() {
   const solved = solvedRooms();
+  const next = nextRoom(solved);
+  const upcoming = solved.length ? ROOMS[next] : undefined;
+  $('play-text').textContent = upcoming ? texts.start.next(next + 1) : texts.start.play;
+  $('play-room').textContent = upcoming ? texts.rooms[upcoming.id].name : '';
   $('progress').textContent = texts.start.progress(solved.length, ROOMS.length);
+  $('track').style.setProperty('--part', String(solved.length / ROOMS.length));
   $('rooms').replaceChildren(
     ...CHAPTERS.flatMap((chapter) => {
       const title = document.createElement('h2');
       title.textContent = texts.chapters[chapter];
       const list = document.createElement('div');
       ROOMS.forEach((room, i) => {
-        if (room.chapter === chapter) list.append(roomButton(i, room.id, solved.includes(room.id)));
+        if (room.chapter === chapter)
+          list.append(roomButton(i, room.id, solved.includes(room.id), i === next));
       });
       return [title, list];
     }),
@@ -41,12 +51,9 @@ function drawStart() {
 
 fillLanguageMenu($('language', HTMLSelectElement), drawStart);
 prepareGame();
-/* The first unsolved room, or the first one if all are solved */
-$('play').onclick = () => {
-  const solved = solvedRooms();
-  const unsolved = ROOMS.findIndex(({ id }) => !solved.includes(id));
-  openRoom(Math.max(0, unsolved));
-};
+drawPictures();
+/* If all rooms are solved, it starts with the first one again */
+$('play').onclick = () => openRoom(Math.max(0, nextRoom()));
 $('home').onclick = () => {
   stopRewind();
   drawStart();

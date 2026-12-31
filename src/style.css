@@ -7,19 +7,38 @@
   --line: light-dark(#a8746c, #b8837b);
   --go: light-dark(#1f3fc4, #ffd9c7);
   --go-ink: light-dark(#ffffff, #3d0c12);
+  /* The lower edge of everything that stands out from the page */
+  --lip: light-dark(#dfa994, #1f0508);
+  --go-lip: light-dark(#142a86, #c98a75);
+  --track: light-dark(#f3c3b0, #571820);
+  /* Solved rooms are lit */
+  --lit: light-dark(#fff1b8, #ffe39a);
+  --lit-lip: light-dark(#dfb95a, #a8823a);
+  --lit-ink: #5a3a00;
+  --new: #ffc83d;
+  --new-ink: #3d0c12;
   /* The board looks the same in both */
   --wall: #4a0f16;
-  --edge: #7a1a1c;
+  --edge: #6b161a;
+  --front: #94262a;
+  --under: #2f080d;
   --floor: #fbcbb5;
   --floor-odd: #ffd9c7;
   --plate: #f0a48c;
-  --plate-edge: #c98a75;
+  --plate-edge: #b8705b;
   --pressed: #ffffff;
   --sign: #a62c26;
-  --door: #94262a;
+  --door: #a62c26;
+  --post: #7a1a1c;
   --switch: #7a1a1c;
   --knob: #ffffff;
   --light: #fff6d6;
+  --glow: #ffe39a;
+  --brick: #a62c26;
+  --brick-dark: #641219;
+  --ground: #c56a58;
+  --ground-dark: #e58f78;
+  --on-brick: #fff1ea;
   --eye: #ffffff;
   --pupil: #1a0a0c;
   --player: #1f3fc4;
@@ -29,6 +48,7 @@
   --echo-4: #c2477f;
   --guard: #2a1115;
   --guard-hat: #000000;
+  --guard-band: #a62c26;
   --guard-eye: #ffd23f;
   --added: light-dark(#23714a, #7fd8a5);
   --changed: light-dark(#2b56b8, #a3c1ff);
@@ -70,9 +90,10 @@ button,
 select {
   min-height: 44px;
   padding: 8px 16px;
-  border: 2px solid var(--line);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 14px;
   background: var(--card);
+  box-shadow: 0 4px 0 var(--lip);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -84,6 +105,10 @@ select {
   button[data-key]::after {
     content: ' (' attr(data-key) ')';
   }
+}
+button:active:not(:disabled) {
+  box-shadow: none;
+  translate: 0 4px;
 }
 button:disabled {
   opacity: 0.5;
@@ -97,10 +122,28 @@ a {
   color: inherit;
 }
 .go {
-  border-color: transparent;
   background: var(--go);
+  box-shadow: 0 4px 0 var(--go-lip);
   color: var(--go-ink);
   font-weight: 600;
+}
+.icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
 }
 footer {
   display: flex;
@@ -125,47 +168,182 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 
 /* Start screen */
-#rooms {
+#scene {
+  aspect-ratio: 560 / 400;
   margin-bottom: 24px;
+  overflow: hidden;
+  border-radius: 24px;
 }
-#rooms h2 {
-  margin: 16px 0 8px;
-  font-size: 20px;
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-#rooms div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.wall-lit {
+  stop-color: var(--brick);
 }
-#rooms button {
-  min-width: 52px;
+.wall-dark {
+  stop-color: var(--brick-dark);
 }
-#rooms .done::after {
-  content: ' ✓';
+.floor-lit {
+  stop-color: var(--light);
 }
-
-/* The game */
-#game {
-  max-width: 900px;
+.floor-dark {
+  stop-color: var(--ground-dark);
 }
-.bar {
+.ground {
+  fill: var(--ground);
+}
+.joints {
+  fill: none;
+  stroke: var(--wall);
+  stroke-width: 2;
+  opacity: 0.35;
+}
+#start h1 {
+  margin: 0 0 8px;
+  font-size: clamp(34px, 10.6vw, 44px);
+  text-wrap: balance;
+}
+#start h1 + p {
+  margin: 0 0 20px;
+}
+#play {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 16px;
+  gap: 0 16px;
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 20px;
+  font-size: 20px;
+  text-align: left;
+}
+#play-room {
+  font-size: 17px;
+  font-weight: 400;
+}
+#progress {
+  margin: 24px 0 8px;
+  font-size: 16px;
+}
+#track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--track);
+}
+#track::before {
+  display: block;
+  width: calc(var(--part, 0) * 100%);
+  height: 100%;
+  border-radius: 5px;
+  background: var(--go);
+  content: '';
+}
+#rooms {
+  margin-bottom: 32px;
+}
+#rooms h2 {
+  margin: 24px 0 10px;
+  font-size: 20px;
+}
+#rooms div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 14px 10px;
+}
+/* Each room is a door */
+#rooms button {
+  position: relative;
+  height: 64px;
+  padding: 10px 0 0;
+  border-radius: 32px 32px 8px 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+#rooms .done {
+  background: var(--lit);
+  box-shadow: 0 4px 0 var(--lit-lip);
+  color: var(--lit-ink);
+}
+#rooms .next {
+  background: var(--go);
+  box-shadow: 0 4px 0 var(--go-lip);
+  color: var(--go-ink);
+}
+#rooms button:active {
+  box-shadow: none;
+}
+#rooms .done::after {
+  position: absolute;
+  inset: 5px 0 auto;
+  font-size: 14px;
+  line-height: 1;
+  content: '✓';
+}
+#whats-new {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 54px;
+}
+/* On a phone, the pictures reach the edges of the screen */
+@media (width < 600px) {
+  #scene {
+    aspect-ratio: 390 / 300;
+    margin: -24px -16px 20px;
+    border-radius: 0;
+  }
+}
+
+/* The game */
+#game {
+  max-width: 1040px;
+}
+#game header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+#game header > div:not(#echoes) {
+  flex: 1;
+  min-width: 0;
+}
+#room,
+#step {
   margin: 0;
 }
-#room {
-  margin: 12px 0 0;
+#step {
+  font-size: 16px;
+}
+#echoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#echoes svg {
+  width: 34px;
+}
+.free {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  opacity: 0.7;
 }
 #hint {
   margin: 0 0 12px;
 }
 #board {
   padding: 4px;
-  border-radius: 14px;
+  overflow: hidden;
+  border-radius: 18px;
   background: var(--wall);
+  box-shadow: 0 7px 0 var(--under);
   touch-action: none;
   user-select: none;
 }
@@ -180,12 +358,22 @@ body:has(#game:not([hidden], .solved)) #update {
     display: grid;
     align-items: center;
     min-height: 180px;
-    margin: 0 -12px;
+    margin: auto -8px 0;
+  }
+  /* The buttons are where the thumbs are */
+  #game {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-block: 14px 20px;
+  }
+  #controls {
+    margin-top: auto;
   }
 }
 #message {
   min-height: 1.5em;
-  margin: 8px 0;
+  margin: 16px 0 8px;
   font-weight: 600;
 }
 #tips p {
@@ -215,7 +403,35 @@ body:has(#game:not([hidden], .solved)) #update {
 #controls {
   display: flex;
   flex-wrap: wrap;
+  gap: 12px 8px;
+}
+#controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
+  min-height: 56px;
+  padding-inline: 12px;
+}
+#controls .go {
+  flex-grow: 1;
+  font-size: 20px;
+}
+/* On a phone, the most important one gets a row of its own, and the others share one */
+@media (width < 600px) {
+  #controls button:not(.go) {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    min-height: 72px;
+    padding: 8px 2px;
+    font-size: clamp(12px, 3.6vw, 14px);
+    line-height: 1.15;
+  }
+  #controls .go {
+    flex-basis: 100%;
+  }
 }
 #help {
   margin-top: 20px;
@@ -234,8 +450,22 @@ body:has(#game:not([hidden], .solved)) #update {
 .floor.odd {
   fill: var(--floor-odd);
 }
+.front {
+  fill: var(--front);
+}
 .edge {
   fill: var(--edge);
+}
+.bright,
+.faint {
+  stop-color: var(--light);
+}
+.faint {
+  stop-opacity: 0;
+}
+.trail {
+  fill: var(--player);
+  opacity: 0.45;
 }
 .start {
   fill: none;
@@ -250,16 +480,22 @@ body:has(#game:not([hidden], .solved)) #update {
 .light {
   fill: var(--light);
 }
+.glow {
+  fill: var(--glow);
+}
 .sign {
   fill: var(--sign);
 }
-.plate rect:first-child {
-  fill: var(--plate);
-  stroke: var(--plate-edge);
-  stroke-width: 2;
+/* A plate stands out from the floor until someone steps on it */
+.plate .rim {
+  fill: var(--plate-edge);
 }
-.plate.pressed rect:first-child {
+.plate .top {
+  fill: var(--plate);
+}
+.plate.pressed .top {
   fill: var(--pressed);
+  transform: translateY(2.5px);
 }
 .switch .base {
   fill: var(--switch);
@@ -281,12 +517,12 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 .door .panel {
   fill: var(--door);
-  stroke: var(--edge);
-  stroke-width: 4;
+  stroke: var(--post);
+  stroke-width: 2.5;
 }
 .door .posts {
   fill: none;
-  stroke: var(--edge);
+  stroke: var(--post);
   stroke-width: 6;
 }
 .door .sign {
@@ -307,7 +543,18 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 .shadow {
   fill: var(--wall);
-  opacity: 0.25;
+  opacity: 0.22;
+}
+.shade {
+  fill: var(--wall);
+  opacity: 0.35;
+}
+.shine {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.35;
 }
 .eyes {
   fill: var(--eye);
@@ -320,7 +567,7 @@ body:has(#game:not([hidden], .solved)) #update {
   fill: var(--player);
 }
 .echo {
-  opacity: 0.8;
+  opacity: 0.9;
 }
 .echo.gone {
   opacity: 0;
@@ -343,6 +590,10 @@ body:has(#game:not([hidden], .solved)) #update {
 .hat {
   fill: var(--guard-hat);
 }
+.band {
+  stroke: var(--guard-band);
+  stroke-width: 2.5;
+}
 .guard .eyes {
   fill: var(--guard-eye);
 }
@@ -364,20 +615,76 @@ body:has(#game:not([hidden], .solved)) #update {
 }
 
 /* What's new? */
+#changelog header {
+  position: relative;
+  height: 168px;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(to left, var(--brick), var(--brick-dark));
+  color: var(--on-brick);
+}
+#changelog header .back {
+  box-shadow: 0 4px 0 var(--wall);
+  color: var(--ink);
+}
+#changelog header .back:active {
+  box-shadow: none;
+}
+#changelog header h2 {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  max-width: 48%;
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.05;
+}
+#visitors {
+  position: absolute;
+  right: 14px;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+}
+#visitors svg {
+  width: 62px;
+}
+#visitors .echo-2 {
+  width: 54px;
+}
+#visitors .player {
+  width: 76px;
+}
+#visitors svg + svg {
+  margin-left: -12px;
+}
+@media (width < 600px) {
+  #changelog header {
+    margin: -24px -16px 20px;
+    border-radius: 0;
+  }
+}
 #unread,
 #versions summary b {
   padding: 1px 8px;
   border-radius: 6px;
-  background: #ffc83d;
-  color: #1d2440;
+  background: var(--new);
+  color: var(--new-ink);
+  font-size: 15px;
 }
 #versions h3 {
   margin: 22px 0 8px;
 }
 #versions details {
-  margin-bottom: 10px;
-  border-radius: 10px;
+  margin-bottom: 14px;
+  border-radius: 16px;
   background: var(--card);
+  box-shadow: 0 4px 0 var(--lip);
+}
+#versions .fresh {
+  outline: 3px solid var(--new);
 }
 #versions summary {
   padding: 12px 16px;

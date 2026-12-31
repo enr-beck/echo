@@ -28,10 +28,15 @@
     </div>
 
     <main id="start">
+      <!-- src/pictures.ts draws the pictures -->
+      <div id="scene"></div>
       <h1 data-t="title"></h1>
       <p data-t="start.intro"></p>
-      <button type="button" class="go" id="play" data-t="start.play"></button>
+      <button type="button" class="go" id="play">
+        <span id="play-text"></span> <span id="play-room"></span>
+      </button>
       <p id="progress"></p>
+      <div id="track"></div>
       <div id="rooms"></div>
       <button type="button" id="whats-new">
         <span data-t="changelog.title"></span> <b id="unread" hidden></b>
@@ -48,23 +53,52 @@
     </main>
 
     <main id="game" hidden>
-      <p class="bar">
-        <button type="button" id="home" data-t="game.home"></button>
-        <span id="status"></span>
-      </p>
-      <h2 id="room"></h2>
+      <header>
+        <button type="button" class="back" id="home" data-t-label="game.home">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <div>
+          <h2 id="room"></h2>
+          <p id="step"></p>
+        </div>
+        <div id="echoes" role="img"></div>
+      </header>
       <p id="hint"></p>
       <div id="board" tabindex="0" role="img"></div>
       <p id="message" role="status"></p>
       <div id="tips" role="status"></div>
       <div id="controls">
         <button type="button" class="go" id="next" data-t="game.next"></button>
-        <button type="button" class="go" id="keep" data-key="E" data-t="game.keep"></button>
-        <button type="button" id="wait" data-t="game.wait" data-t-key="game.waitKey"></button>
-        <button type="button" id="tip" data-key="T"></button>
-        <button type="button" id="undo" data-key="Z"></button>
-        <button type="button" id="retry" data-key="R" data-t="game.retry"></button>
-        <button type="button" id="restart" data-t="game.restart"></button>
+        <button type="button" class="go" id="keep" data-key="E">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 21V11a7 7 0 0 1 14 0v10l-3.5-3-3.5 3-3.5-3zM10 11v.5M14 11v.5" /></svg
+          ><span data-t="game.keep"></span>
+        </button>
+        <button type="button" id="wait" data-t-key="game.waitKey">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" /></svg
+          ><span data-t="game.wait"></span>
+        </button>
+        <button type="button" id="tip" data-key="T">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 11v1h7v-1A6 6 0 0 0 12 3z" /></svg
+          ><span id="tip-text"></span>
+        </button>
+        <button type="button" id="undo" data-key="Z">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 7l-5 5 5 5M4 12h10a5 5 0 0 1 0 10" /></svg
+          ><span id="undo-text"></span>
+        </button>
+        <button type="button" id="retry" data-key="R">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4h-4" /></svg
+          ><span data-t="game.retry"></span>
+        </button>
+        <button type="button" id="restart">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 21V10a7 7 0 0 1 14 0v11zM3 21h18" /></svg
+          ><span data-t="game.restart"></span>
+        </button>
       </div>
       <div id="result" hidden>
         <textarea id="result-text" readonly rows="4"></textarea>
@@ -81,8 +115,13 @@
     </main>
 
     <main id="changelog" hidden>
-      <button type="button" id="changelog-back" data-t="changelog.back"></button>
-      <h2 data-t="changelog.title"></h2>
+      <header>
+        <button type="button" class="back" id="changelog-back" data-t-label="changelog.back">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <h2 data-t="changelog.title"></h2>
+        <div id="visitors"></div>
+      </header>
       <div id="versions"></div>
       <nav id="pages">
         <button type="button" id="newer" data-t="changelog.newer"></button>

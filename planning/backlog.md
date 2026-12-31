@@ -12,6 +12,8 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
   First room played by Enrico (2026-12-29): `seed-1433` was simply unclear, not a nice surprise. An echo has to do two jobs there, which the score rewards most, but nothing in the room shows it. Likely reasons, still to be checked with the other nine: the plates lie next to each other, and the way to one door crosses the plate of the other. The idea itself went into the campaign as the handmade room `shift`.
 - [ ] **Touch controls** (prototype): swiping works in all rooms with emulated touch input at phone size (2026-12-29), but has not been tried on a real phone. Long ways take one swipe per step, up to 49 in room 8. Open question: should holding the finger repeat the step?
 - [ ] **Sound** (prototype): footsteps, doors and the rewind.
+- [ ] **Look “Night at the museum”** (phase 003, proposal B, not chosen for now): always dark, with doors as a tunnel of light and echoes that glow. Needs a new app icon. [Drafts of all three](https://claude.ai/artifact/BfHz7TwdyrrFFzNK2u78Sb), only visible to Enrico. Open question: should B and C become looks to choose from, or replace the current one?
+- [ ] **Look “Double print”** (phase 003, proposal C, not chosen for now): bright flat colours like a screen print, with echoes as overlapping prints of the player. Needs two new fonts and a new app icon. Same drafts.
 
 ## Done and discarded
 

@@ -12,7 +12,7 @@ interface WebsiteTexts {
   alt: string;
   features: { title: string; text: string }[];
   /* Captions of the pictures in the size of a phone */
-  screens: { echo: string; caught: string; rooms: string };
+  screens: { start: string; echo: string; caught: string; rooms: string };
   gallery: { title: string; text: string };
 }
 
@@ -48,6 +48,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
     ],
     screens: {
+      start: 'Du und deine früheren Ichs',
       echo: 'Zwei Echos halten die Tür auf',
       caught: 'Erwischt, aber nicht umsonst',
       rooms: 'Alle Räume in zwei Kapiteln',
@@ -88,6 +89,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       },
     ],
     screens: {
+      start: 'You and your earlier selves',
       echo: 'Two echoes hold the door open',
       caught: 'Caught, but not in vain',
       rooms: 'All rooms in two chapters',
