@@ -1,6 +1,12 @@
 # Changelog
 
-What players notice in Echo, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
+What players notice in I Was Here Before Me, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
+
+## [0.1.7] - 2026-12-31 00:35 UTC - A new name
+
+### Changed
+
+- The game is now called “I Was Here Before Me” instead of “Echo”. Your progress and your settings stay. ([#15](https://github.com/enr-beck/i-was-here-before-me/pull/15))
 
 ## [0.1.6] - 2026-12-29 23:27 UTC - Better on the phone
 

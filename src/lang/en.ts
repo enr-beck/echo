@@ -4,7 +4,7 @@ import type { Texts } from './de.ts';
 const en: Texts = {
   locale: 'en-GB',
   name: 'English',
-  title: 'Echo',
+  title: 'I Was Here Before Me',
   start: {
     intro:
       'Every attempt can stay behind as an echo. It repeats your steps, holds doors open and distracts guards. Solve each room together with your earlier selves.',
@@ -48,7 +48,7 @@ const en: Texts = {
     copy: 'Copy result',
     copied: 'Copied',
     text: (room, echoes, steps, tips) =>
-      `Echo, room ${room}\n${echoes === 1 ? '1 echo' : `${echoes} echoes`}, ${steps} steps, ${tips ? (tips === 1 ? '1 tip' : `${tips} tips`) : 'no tips'}`,
+      `I Was Here Before Me, room ${room}\n${echoes === 1 ? '1 echo' : `${echoes} echoes`}, ${steps} steps, ${tips ? (tips === 1 ? '1 tip' : `${tips} tips`) : 'no tips'}`,
   },
   help: {
     title: 'How to play',
