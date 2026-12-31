@@ -2,6 +2,12 @@
 
 Was sich für Spieler in „Ich war schon hier“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.11] - 2026-12-31 04:09 UTC - Neue Versionen fallen mehr auf
+
+### Geändert
+
+- Die Meldung über eine neue Version hat einen auffälligen Knopf und bleibt beim Scrollen sichtbar.
+
 ## [0.1.10] - 2026-12-31 04:03 UTC - Drei Looks zur Auswahl
 
 ### Neu
