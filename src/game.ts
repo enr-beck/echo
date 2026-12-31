@@ -1,5 +1,5 @@
 /* The game on the page: a room, the attempts in it, and all input. The rules are in src/rules.ts. */
-import { buildBoard, drawBoard } from './board.ts';
+import { buildBoard, drawBoard, echoPicture, freeEcho } from './board.ts';
 import { texts } from './i18n.ts';
 import { type RoomId, ROOMS } from './rooms.ts';
 import { type Attempt, begin, type Move, play, readRoom, type Room, type State } from './rules.ts';
@@ -59,7 +59,7 @@ function drawTips(solved: boolean) {
     }),
   );
   const { idea, solution: showSolution, more } = texts.tips;
-  $('tip').textContent = [idea, showSolution][tips] ?? more;
+  $('tip-text').textContent = [idea, showSolution][tips] ?? more;
   $('tip').hidden = solved || tips >= all.length;
 }
 
@@ -96,10 +96,14 @@ function draw() {
   const state = now();
   const { solved, caught } = state;
   const left = room.echoes - kept.length;
-  drawBoard(room, state, states.at(-2));
+  drawBoard(room, states);
   /* src/style.css shows the notice about a new version again once the room is solved */
   $('game').classList.toggle('solved', solved);
-  $('status').textContent = texts.game.status(kept.length, room.echoes, moves.length);
+  $('step').textContent = texts.game.step(moves.length);
+  $('echoes').setAttribute('aria-label', texts.game.echoes(kept.length, room.echoes));
+  $('echoes').innerHTML = Array.from({ length: room.echoes }, (_, i) =>
+    i < kept.length ? echoPicture(i + 1) : freeEcho,
+  ).join('');
   const last = index === ROOMS.length - 1;
   $('message').textContent = solved
     ? last
@@ -116,7 +120,7 @@ function draw() {
   $('wait').hidden = solved || caught;
   $('undo').hidden = solved;
   const takesEcho = !moves.length && kept.length > 0;
-  $('undo').textContent = takesEcho ? texts.game.takeBack : texts.game.undo;
+  $('undo-text').textContent = takesEcho ? texts.game.takeBack : texts.game.undo;
   $('undo', HTMLButtonElement).disabled = !moves.length && !takesEcho;
   $('retry').hidden = solved;
   drawTips(solved);
@@ -177,13 +181,12 @@ function keep() {
     finish();
     return;
   }
-  const back = [...states].reverse();
   const began = performance.now();
-  const time = Math.min(REWIND, back.length * REWIND_STEP);
+  const time = Math.min(REWIND, states.length * REWIND_STEP);
   rewind = window.setInterval(() => {
     const part = (performance.now() - began) / time;
-    const state = back[Math.floor(part * back.length)];
-    if (state) drawBoard(room, state);
+    const left = states.length - Math.floor(part * states.length);
+    if (left > 0) drawBoard(room, states.slice(0, left), false);
     else finish();
   }, REWIND_STEP);
 }

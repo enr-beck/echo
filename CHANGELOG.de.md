@@ -2,6 +2,20 @@
 
 Was sich für Spieler in „Ich war schon hier“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.9] - 2026-12-31 03:47 UTC - Ein neuer Look
+
+### Neu
+
+- Das Spiel sieht ganz anders aus: Der Startbildschirm zeigt dich und deine Echos, gelöste Räume sind erleuchtete Türen, und die Spielfelder haben Licht und Schatten.
+- Punkte auf dem Boden zeigen den Weg deines aktuellen Versuchs.
+
+### Geändert
+
+- Der große Knopf auf dem Startbildschirm nennt den Raum, mit dem es weitergeht.
+- Kleine Figuren oben im Raum zeigen, wie viele Echos du behalten hast und wie viele noch frei sind.
+- Die Knöpfe haben Symbole und liegen auf dem Handy unten, wo deine Daumen sind.
+- Unter „Was ist neu?“ fallen ungelesene Versionen stärker auf.
+
 ## [0.1.8] - 2026-12-31 01:04 UTC - Eine neue Adresse
 
 ### Geändert

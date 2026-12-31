@@ -2,6 +2,22 @@
 
 What players notice in I Was Here Before Me, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.9] - 2026-12-31 03:47 UTC - A new look
+
+<!-- highlight -->
+
+### Added
+
+- The game has a new look: the start screen shows you and your echoes, solved rooms are lit doors, and the boards have light and shadow. ([#18](https://github.com/enr-beck/i-was-here-before-me/pull/18))
+- Dots on the floor show the way of your current attempt. ([#18](https://github.com/enr-beck/i-was-here-before-me/pull/18))
+
+### Changed
+
+- The large button on the start screen names the room you continue with. ([#18](https://github.com/enr-beck/i-was-here-before-me/pull/18))
+- Small figures at the top of a room show how many echoes you have kept and how many are left. ([#18](https://github.com/enr-beck/i-was-here-before-me/pull/18))
+- The buttons have symbols, and on a phone they are at the bottom, where your thumbs are. ([#18](https://github.com/enr-beck/i-was-here-before-me/pull/18))
+- Under “What’s new?”, unread versions stand out more. ([#18](https://github.com/enr-beck/i-was-here-before-me/pull/18))
+
 ## [0.1.8] - 2026-12-31 01:04 UTC - A new address
 
 ### Changed

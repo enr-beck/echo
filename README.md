@@ -37,6 +37,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/main.ts` | Start screen with the list of rooms, and entry point |
 | `src/rooms.ts`, `src/rules.ts` | The rooms as maps, and the rules |
 | `src/game.ts`, `src/board.ts` | The game on the page with all input, and the drawing of a room |
+| `src/pictures.ts` | The pictures on the start screen and in “What’s new?” |
 | `src/tips.ts`, `src/result.ts` | The tips of a room, and the result to share |
 | `tests/solver.ts` | Solves the rooms, for `npm test` |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |

@@ -7,6 +7,7 @@ const de = {
     intro:
       'Jeder Versuch kann als Echo zurückbleiben. Es wiederholt deine Schritte, hält Türen auf und lenkt Wächter ab. Löse jeden Raum zusammen mit deinen früheren Ichs.',
     play: 'Spielen',
+    next: (n: number) => `Weiter mit Raum ${n}`,
     language: 'Sprache',
     progress: (n: number, all: number) => `${n} von ${all} Räumen gelöst`,
     room: (n: number, name: string, solved: boolean) =>
@@ -17,13 +18,13 @@ const de = {
     home: 'Zum Start',
     room: (n: number, name: string) => `${n}. ${name}`,
     board: (name: string) => `Spielfeld: ${name}`,
-    status: (kept: number, all: number, steps: number) =>
-      `Echos ${kept} von ${all}, Schritt ${steps}`,
+    echoes: (kept: number, all: number) => `Echos: ${kept} von ${all} behalten`,
+    step: (n: number) => `Schritt ${n}`,
     keep: 'Echo behalten',
     wait: 'Warten',
     waitKey: 'Leertaste',
     undo: 'Schritt zurück',
-    takeBack: 'Echo zurücknehmen',
+    takeBack: 'Echo zurück',
     retry: 'Versuch neu',
     restart: 'Raum neu',
     next: 'Nächster Raum',
@@ -35,7 +36,7 @@ const de = {
   tips: {
     idea: 'Tipp',
     solution: 'Lösung zeigen',
-    more: 'Weiter mit der Lösung',
+    more: 'Mehr zeigen',
     fromStart: 'Die Lösung beginnt ohne Echos. Hast du schon welche, fang mit „Raum neu“ an.',
     attempt: (n: number, way: string) => `Echo ${n}: ${way}. Dann „Echo behalten“.`,
     last: (way: string) => `Zum Schluss: ${way}.`,

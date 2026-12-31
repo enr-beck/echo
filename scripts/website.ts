@@ -113,6 +113,7 @@ async function pageOf(language: LanguageId, changelog: string) {
       alt,
     },
     screens: [
+      await phone('start', {}),
       await phone('echo', { act: playMost('three', 4) }),
       await phone('caught', {
         act: async (page) => {
@@ -120,7 +121,15 @@ async function pageOf(language: LanguageId, changelog: string) {
           await press(page, attempt('DDRRR'));
         },
       }),
-      await phone('rooms', { saved: { solved: ROOMS.slice(0, 5).map(({ id }) => id) } }),
+      /* Below the picture, so that all rooms are visible */
+      await phone('rooms', {
+        saved: { solved: ROOMS.slice(0, 5).map(({ id }) => id) },
+        act: (page) =>
+          page.evaluate(() => {
+            const { top } = document.getElementById('play')!.getBoundingClientRect();
+            scrollTo(0, top + scrollY - 24);
+          }),
+      }),
     ],
     gallery: {
       ...gallery,

@@ -6,7 +6,10 @@ import { expectToFit, KEY, watchErrors } from './helpers.ts';
 import { attempt, FIRST_ROOM, playAttempts, press } from './play.ts';
 
 const { de, en } = LANGUAGES;
-const status = (page: Page) => page.locator('#status');
+async function expectStatus(page: Page, kept: number, all: number, steps: number) {
+  await expect(page.locator('#echoes')).toHaveAttribute('aria-label', de.game.echoes(kept, all));
+  await expect(page.locator('#step')).toHaveText(de.game.step(steps));
+}
 const message = (page: Page) => page.locator('#message');
 const openRoom = (page: Page, id: RoomId) =>
   page
@@ -41,20 +44,22 @@ test('buttons keep, take back and start again', async ({ page }) => {
   await expect(page.locator('#keep')).toBeDisabled();
   await page.locator('#wait').click();
   await press(page, attempt('RD'));
-  await expect(status(page)).toHaveText(de.game.status(0, 1, 3));
+  await expectStatus(page, 0, 1, 3);
+  await expect(page.locator('.trail circle')).toHaveCount(3);
   await page.locator('#undo').click();
-  await expect(status(page)).toHaveText(de.game.status(0, 1, 2));
+  await expectStatus(page, 0, 1, 2);
+  await expect(page.locator('.trail circle')).toHaveCount(2);
   await page.locator('#retry').click();
-  await expect(status(page)).toHaveText(de.game.status(0, 1, 0));
+  await expectStatus(page, 0, 1, 0);
   await press(page, attempt('RDD'));
   await expect(page.locator('.plate')).toHaveClass(/pressed/);
   await expect(page.locator('.door')).toHaveClass(/open/);
   await page.locator('#keep').click();
-  await expect(status(page)).toHaveText(de.game.status(1, 1, 0));
+  await expectStatus(page, 1, 1, 0);
   await press(page, attempt('R'));
   await expect(page.locator('#keep')).toBeDisabled();
   await page.locator('#restart').click();
-  await expect(status(page)).toHaveText(de.game.status(0, 1, 0));
+  await expectStatus(page, 0, 1, 0);
   await expect(page.locator('.echo')).toHaveCount(0);
 });
 
@@ -70,7 +75,7 @@ test('the last echo can be taken back and becomes the attempt again', async ({ p
   await expectToFit(page);
 
   await undo.click();
-  await expect(status(page)).toHaveText(de.game.status(1, 2, 3));
+  await expectStatus(page, 1, 2, 3);
   await expect(page.locator('.echo')).toHaveCount(1);
   await expect(undo).toHaveText(de.game.undo);
   /* Without the step too many, it is the right echo. */
@@ -86,10 +91,10 @@ test('holding the key does not take back echoes', async ({ page }) => {
   await playAttempts(page, [attempt('RDD'), attempt('RR')]);
   /* Every further "down" without an "up" is a repetition. */
   for (let i = 0; i < 5; i++) await page.keyboard.down('z');
-  await expect(status(page)).toHaveText(de.game.status(1, 1, 0));
+  await expectStatus(page, 1, 1, 0);
   await page.keyboard.up('z');
   await page.keyboard.press('z');
-  await expect(status(page)).toHaveText(de.game.status(0, 1, 3));
+  await expectStatus(page, 0, 1, 3);
 });
 
 test('a caught attempt can become an echo, as long as one is left', async ({ page }) => {
@@ -195,11 +200,11 @@ test('swiping moves, a tap does not', async ({ page }) => {
     await page.mouse.up();
   };
   await swipe(3, 2);
-  await expect(status(page)).toHaveText(de.game.status(0, 1, 0));
+  await expectStatus(page, 0, 1, 0);
   await swipe(40, 5);
   await swipe(4, 40);
   await swipe(0, 40);
-  await expect(status(page)).toHaveText(de.game.status(0, 1, 3));
+  await expectStatus(page, 0, 1, 3);
   await expect(page.locator('.plate')).toHaveClass(/pressed/);
 });
 
@@ -220,9 +225,9 @@ test.describe('on a phone', () => {
     await touch('touchStart');
     for (const dx of [10, 20, 30, 40]) await touch('touchMove', dx);
     await touch('touchEnd');
-    await expect(status(page)).toHaveText(de.game.status(0, 1, 1));
+    await expectStatus(page, 0, 1, 1);
     await page.locator('#keep').tap();
-    await expect(status(page)).toHaveText(de.game.status(1, 1, 0));
+    await expectStatus(page, 1, 1, 0);
     for (const id of ['keep', 'wait', 'tip', 'undo', 'retry'])
       expect(
         await page.locator(`#${id}`).evaluate((e) => getComputedStyle(e, '::after').content),
@@ -245,7 +250,7 @@ test.describe('with animations', () => {
     await expect(page.locator('.echo')).toHaveCount(0);
     await page.clock.runFor(1000);
     await expect(page.locator('.echo')).toHaveCount(1);
-    await expect(status(page)).toHaveText(de.game.status(1, 1, 0));
+    await expectStatus(page, 1, 1, 0);
 
     await page.locator('#restart').click();
     await press(page, attempt('RDD'));
@@ -265,6 +270,8 @@ test('remembers solved rooms and ignores broken data', async ({ page }) => {
   await page.reload();
   await expect(page.locator('#progress')).toHaveText(de.start.progress(1, ROOMS.length));
   await expect(page.locator('#rooms .done')).toHaveCount(1);
+  await expect(page.locator('#rooms .next')).toHaveText('2');
+  await expect(page.locator('#play')).toContainText(de.start.next(2));
   await page.locator('#play').click();
   await expect(page.locator('#room')).toHaveText(de.game.room(2, de.rooms[ROOMS[1].id].name));
   await page.evaluate((key) => localStorage.setItem(key, '{"x":1}'), KEY + 'solved');

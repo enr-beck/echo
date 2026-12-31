@@ -20,3 +20,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 |---|---|---|---|
 | 001 | [phase-001-prototype-into-src.md](phase-001-prototype-into-src.md) | Echo replaces the example game | done |
 | 002 | [phase-002-switches.md](phase-002-switches.md) | Switches, pairs of doors and five new rooms | in progress |
+| 003 | [phase-003-new-look.md](phase-003-new-look.md) | New look for the start screen, “What’s new?” and the game | in progress |
