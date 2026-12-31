@@ -11,6 +11,8 @@ const en: Texts = {
     play: 'Play',
     next: (n) => `Continue with room ${n}`,
     language: 'Language',
+    look: 'Look',
+    looks: { light: 'Ray of light', night: 'Night at the museum', print: 'Double print' },
     progress: (n, all) => `${n} of ${all} rooms solved`,
     room: (n, name, solved) => (solved ? `Room ${n}: ${name}, solved` : `Room ${n}: ${name}`),
     version: (v) => `Version ${v}`,

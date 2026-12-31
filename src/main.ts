@@ -1,8 +1,8 @@
 import './arrival.ts';
 import { openRoom, prepareGame, solvedRooms, stopRewind } from './game.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
+import { drawLooks } from './look.ts';
 import { startServiceWorker, version } from './pwa.ts';
-import { drawPictures } from './pictures.ts';
 import { CHAPTERS, type RoomId, ROOMS } from './rooms.ts';
 import { $, show } from './view.ts';
 import { drawUnread } from './whats-new.ts';
@@ -46,12 +46,12 @@ function drawStart() {
   $('language', HTMLSelectElement).value = language;
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
   drawRooms();
+  drawLooks();
   drawUnread();
 }
 
 fillLanguageMenu($('language', HTMLSelectElement), drawStart);
 prepareGame();
-drawPictures();
 /* If all rooms are solved, it starts with the first one again */
 $('play').onclick = () => openRoom(Math.max(0, nextRoom()));
 $('home').onclick = () => {

@@ -17,6 +17,7 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="./fonts.css" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./looks.css" />
   </head>
   <body>
     <!-- The intro of Soft Cap Games. First and not as a module, so that the game does not flash up before it -->
@@ -38,6 +39,8 @@
       <p id="progress"></p>
       <div id="track"></div>
       <div id="rooms"></div>
+      <h2 id="look-title" data-t="start.look"></h2>
+      <div id="looks" role="radiogroup" aria-labelledby="look-title"></div>
       <button type="button" id="whats-new">
         <span data-t="changelog.title"></span> <b id="unread" hidden></b>
       </button>

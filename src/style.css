@@ -1,10 +1,13 @@
-/* All colours are here, so that light and dark stay complete */
-:root {
+/* All colours of the first look are here, so that light and dark stay complete. The other looks are in
+   looks.css and only name what differs from it */
+:root,
+[data-look] {
   color-scheme: light dark;
   --back: light-dark(#ffeae0, #34090e);
   --card: light-dark(#ffffff, #571820);
   --ink: light-dark(#3d0c12, #ffeae0);
   --line: light-dark(#a8746c, #b8837b);
+  --focus: light-dark(#2b56b8, #a3c1ff);
   --go: light-dark(#1f3fc4, #ffd9c7);
   --go-ink: light-dark(#ffffff, #3d0c12);
   /* The lower edge of everything that stands out from the page */
@@ -26,14 +29,22 @@
   --floor-odd: #ffd9c7;
   --plate: #f0a48c;
   --plate-edge: #b8705b;
+  --plate-line: none;
   --pressed: #ffffff;
+  --pressed-line: none;
   --sign: #a62c26;
+  --sign-open: #cf7f70;
   --door: #a62c26;
+  --door-sign: #ffd9c7;
   --post: #7a1a1c;
+  --post-open: #7a1a1c;
   --switch: #7a1a1c;
   --knob: #ffffff;
+  --knob-flipped: #f0a48c;
   --light: #fff6d6;
   --glow: #ffe39a;
+  --frame: #1f3fc4;
+  --trail: #1f3fc4;
   --brick: #a62c26;
   --brick-dark: #641219;
   --ground: #c56a58;
@@ -46,13 +57,24 @@
   --echo-2: #d9822b;
   --echo-3: #7d5ba6;
   --echo-4: #c2477f;
+  --echo-fill: 1;
+  --echo-line: 0;
+  --echo-pupil: #1a0a0c;
   --guard: #2a1115;
+  --guard-line: none;
   --guard-hat: #000000;
   --guard-band: #a62c26;
   --guard-eye: #ffd23f;
   --added: light-dark(#23714a, #7fd8a5);
   --changed: light-dark(#2b56b8, #a3c1ff);
   --fixed: light-dark(#a83a0d, #ffab87);
+  /* Parts of the drawings that only some looks show: inline or none */
+  --shading: inline;
+  --echo-shading: inline;
+  --pressed-sign: inline;
+  --beam: inline;
+  --halo: none;
+  --slip: none;
 }
 * {
   box-sizing: border-box;
@@ -115,7 +137,7 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid var(--changed);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 a {
@@ -243,9 +265,10 @@ body:has(#game:not([hidden], .solved)) #update {
   content: '';
 }
 #rooms {
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
-#rooms h2 {
+#rooms h2,
+#look-title {
   margin: 24px 0 10px;
   font-size: 20px;
 }
@@ -289,6 +312,56 @@ body:has(#game:not([hidden], .solved)) #update {
   justify-content: space-between;
   width: 100%;
   min-height: 54px;
+}
+#looks {
+  /* The samples have colours of their own, but not their names */
+  --page-go: var(--go);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 28px;
+}
+/* The choice is a picture, the browser still handles it like any other */
+#looks label {
+  position: relative;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+#looks input {
+  position: absolute;
+  opacity: 0;
+}
+.sample {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 68px;
+  margin-bottom: 8px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(to left, var(--brick), var(--brick-dark));
+}
+.sample svg {
+  width: 38px;
+}
+.sample .player {
+  width: 48px;
+}
+.sample svg + svg {
+  margin-left: -12px;
+}
+#looks :checked ~ .sample {
+  outline: 4px solid var(--page-go);
+  outline-offset: 2px;
+}
+#looks :checked ~ .name {
+  font-weight: 600;
+}
+#looks :focus-visible ~ .sample {
+  outline: 4px dashed var(--page-go);
 }
 /* On a phone, the pictures reach the edges of the screen */
 @media (width < 600px) {
@@ -463,8 +536,41 @@ body:has(#game:not([hidden], .solved)) #update {
 .faint {
   stop-opacity: 0;
 }
+/* Rings of light around the player and the exit. They may leave the frame of a small picture */
+svg.player {
+  overflow: visible;
+}
+.halo {
+  display: var(--halo);
+  fill: var(--halo-player);
+  opacity: 0.13;
+}
+.exit .halo {
+  fill: var(--halo-exit);
+}
+/* Dots along the walls, and the second print of a figure, which slipped a little */
+.dots {
+  display: var(--slip);
+}
+.dot {
+  fill: var(--wall);
+}
+.slip {
+  display: var(--slip);
+  fill: none;
+  stroke: var(--wall);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.player .slip {
+  fill: var(--slip-player);
+  stroke: none;
+}
+.beam {
+  display: var(--beam);
+}
 .trail {
-  fill: var(--player);
+  fill: var(--trail);
   opacity: 0.45;
 }
 .start {
@@ -475,7 +581,7 @@ body:has(#game:not([hidden], .solved)) #update {
   opacity: 0.5;
 }
 .frame {
-  fill: var(--player);
+  fill: var(--frame);
 }
 .light {
   fill: var(--light);
@@ -493,9 +599,19 @@ body:has(#game:not([hidden], .solved)) #update {
 .plate .top {
   fill: var(--plate);
 }
+.plate .top rect:first-child {
+  stroke: var(--plate-line);
+  stroke-width: 2.5;
+}
+.plate.pressed .top rect:first-child {
+  stroke: var(--pressed-line);
+}
 .plate.pressed .top {
   fill: var(--pressed);
   transform: translateY(2.5px);
+}
+.plate.pressed .sign {
+  display: var(--pressed-sign);
 }
 .switch .base {
   fill: var(--switch);
@@ -507,13 +623,13 @@ body:has(#game:not([hidden], .solved)) #update {
 .switch.flipped .knob {
   transform: translateX(4px);
 }
-.knob circle {
+.knob circle:first-child {
   fill: var(--knob);
   stroke: var(--plate-edge);
   stroke-width: 2;
 }
-.switch.flipped .knob circle {
-  fill: var(--plate);
+.switch.flipped .knob circle:first-child {
+  fill: var(--knob-flipped);
 }
 .door .panel {
   fill: var(--door);
@@ -526,15 +642,18 @@ body:has(#game:not([hidden], .solved)) #update {
   stroke-width: 6;
 }
 .door .sign {
-  fill: var(--floor-odd);
+  fill: var(--door-sign);
+}
+.door.open .posts {
+  stroke: var(--post-open);
 }
 /* The sign stays visible, so that an open door still shows what it belongs to */
 .door.open .panel {
   opacity: 0.12;
 }
 .door.open .sign {
-  fill: var(--sign);
-  opacity: 0.45;
+  fill: var(--sign-open);
+  opacity: 0.7;
 }
 .figure {
   transition:
@@ -542,14 +661,17 @@ body:has(#game:not([hidden], .solved)) #update {
     opacity 0.2s;
 }
 .shadow {
+  display: var(--shading);
   fill: var(--wall);
   opacity: 0.22;
 }
 .shade {
+  display: var(--shading);
   fill: var(--wall);
   opacity: 0.35;
 }
 .shine {
+  display: var(--shading);
   fill: none;
   stroke: #ffffff;
   stroke-width: 2.6;
@@ -572,20 +694,32 @@ body:has(#game:not([hidden], .solved)) #update {
 .echo.gone {
   opacity: 0;
 }
-.echo-1 .body {
-  fill: var(--echo-1);
+.echo-1 {
+  --echo: var(--echo-1);
 }
-.echo-2 .body {
-  fill: var(--echo-2);
+.echo-2 {
+  --echo: var(--echo-2);
 }
-.echo-3 .body {
-  fill: var(--echo-3);
+.echo-3 {
+  --echo: var(--echo-3);
 }
-.echo-4 .body {
-  fill: var(--echo-4);
+.echo-4 {
+  --echo: var(--echo-4);
+}
+[class*='echo-'] {
+  --shading: var(--echo-shading);
+  --pupil: var(--echo-pupil);
+}
+[class*='echo-'] .body {
+  fill: var(--echo);
+  fill-opacity: var(--echo-fill);
+  stroke: var(--echo);
+  stroke-width: var(--echo-line);
 }
 .guard .body {
   fill: var(--guard);
+  stroke: var(--guard-line);
+  stroke-width: 1.5;
 }
 .hat {
   fill: var(--guard-hat);

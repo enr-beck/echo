@@ -2,6 +2,13 @@
 
 Was sich für Spieler in „Ich war schon hier“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.10] - 2026-12-31 04:03 UTC - Drei Looks zur Auswahl
+
+### Neu
+
+- Wähle auf dem Startbildschirm, wie das Spiel aussieht: „Lichtspalt“ wie bisher, „Nachts im Museum“ mit leuchtenden Echos im Dunkeln oder „Doppeldruck“ in knalligen Farben wie auf einem Plakat.
+- Das Spiel merkt sich deinen Look.
+
 ## [0.1.9] - 2026-12-31 03:47 UTC - Ein neuer Look
 
 ### Neu

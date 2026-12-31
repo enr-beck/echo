@@ -51,7 +51,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       start: 'Du und deine früheren Ichs',
       echo: 'Zwei Echos halten die Tür auf',
       caught: 'Erwischt, aber nicht umsonst',
-      rooms: 'Alle Räume in zwei Kapiteln',
+      rooms: 'Alle Räume, und drei Looks zur Auswahl',
     },
     gallery: {
       title: 'Räume, die Teamarbeit brauchen',
@@ -92,7 +92,7 @@ export const texts: Record<LanguageId, WebsiteTexts> = {
       start: 'You and your earlier selves',
       echo: 'Two echoes hold the door open',
       caught: 'Caught, but not in vain',
-      rooms: 'All rooms in two chapters',
+      rooms: 'All rooms, and three looks to choose from',
     },
     gallery: {
       title: 'Rooms that need teamwork',

@@ -2,6 +2,15 @@
 
 What players notice in I Was Here Before Me, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.10] - 2026-12-31 04:03 UTC - Three looks to choose from
+
+<!-- highlight -->
+
+### Added
+
+- Choose how the game looks on the start screen: “Ray of light” as before, “Night at the museum” with glowing echoes in the dark, or “Double print” in bright colours like a poster. ([#19](https://github.com/enr-beck/i-was-here-before-me/pull/19))
+- The game remembers your look. ([#19](https://github.com/enr-beck/i-was-here-before-me/pull/19))
+
 ## [0.1.9] - 2026-12-31 03:47 UTC - A new look
 
 <!-- highlight -->

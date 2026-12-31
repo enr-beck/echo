@@ -303,6 +303,32 @@ test('starts in the language of the browser and remembers another one', async ({
   await expectToFit(page);
 });
 
+test('every look fits, and the game remembers the chosen one', async ({ page }) => {
+  await page.goto('./');
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-look', 'light');
+  const looks = Object.entries(de.start.looks);
+  await expect(page.locator('#looks .name')).toHaveText(looks.map(([, name]) => name));
+  for (const [look, name] of looks.reverse()) {
+    await page.getByRole('radio', { name }).check();
+    await expect(root).toHaveAttribute('data-look', look);
+    await expectToFit(page);
+    await openRoom(page, 'relay');
+    await playAttempts(page, [attempt('RD'), attempt('RRD'), attempt('R')]);
+    await expectToFit(page);
+    await page.locator('#home').click();
+    await page.locator('#whats-new').click();
+    await expectToFit(page);
+    await page.locator('#changelog-back').click();
+    await page.reload();
+    await expect(root).toHaveAttribute('data-look', look);
+    await expect(page.getByRole('radio', { name })).toBeChecked();
+  }
+  await page.evaluate((key) => localStorage.setItem(key, '"unknown"'), KEY + 'look');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-look', 'light');
+});
+
 test.describe('without a translation', () => {
   test.use({ locale: 'fr-FR' });
   test('starts in English', async ({ page }) => {

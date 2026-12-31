@@ -1,0 +1,371 @@
+/* The looks a player can choose instead of the one in style.css: first the colours of each one, then its
+   shapes. The colours also apply to a single element with data-look, so that the choice on the start screen
+   shows all looks at once. */
+@import '@fontsource/gabarito/latin-400.css';
+@import '@fontsource/gabarito/latin-800.css';
+@import '@fontsource/rubik/latin-400.css';
+@import '@fontsource/rubik/latin-700.css';
+@import '@fontsource/dela-gothic-one/latin-400.css';
+
+/* Night at the museum: always dark, only the player, the echoes and the exit glow */
+[data-look='night'] {
+  color-scheme: dark;
+  --back: #082730;
+  --card: #123f49;
+  --ink: #e3fbf3;
+  --line: #4b8d8f;
+  --focus: #ffe07a;
+  --go: #ff6f4e;
+  --go-ink: #2b0b12;
+  --lip: transparent;
+  --go-lip: transparent;
+  --track: #123f49;
+  --lit: #6ff0cf;
+  --lit-lip: transparent;
+  --lit-ink: #06262d;
+  --new: #ffe07a;
+  --new-ink: #06262d;
+  --added: #6ff0cf;
+  --changed: #7cc8ff;
+  --fixed: #ff9a80;
+  --wall: #0a2a32;
+  --edge: #3f8f92;
+  --front: #0b2f37;
+  --under: transparent;
+  --floor: #14464f;
+  --floor-odd: #17505a;
+  --plate: #0d3a43;
+  --plate-edge: #ff9a80;
+  --plate-line: #ff9a80;
+  --pressed: #0a2a32;
+  --pressed-line: #6ff0cf;
+  --sign: #ff9a80;
+  --sign-open: #6ff0cf;
+  --door: #071f25;
+  --door-sign: #ff9a80;
+  --post: #ff6f4e;
+  --post-open: #6ff0cf;
+  --switch: #06191e;
+  --knob: #0d3a43;
+  --knob-flipped: #1f6a66;
+  --light: #effff8;
+  --glow: #d8fff0;
+  --frame: #6ff0cf;
+  --halo: inline;
+  --halo-exit: #6ff0cf;
+  --beam: none;
+  --trail: #ffb38a;
+  /* The echoes are transparent, so the sign would shine through them */
+  --pressed-sign: none;
+  --halo-player: #ffb38a;
+  --brick: #13505a;
+  --brick-dark: #13505a;
+  --on-brick: #e3fbf3;
+  --player: #ff6f4e;
+  --echo-1: #6ff0cf;
+  --echo-2: #c7a6ff;
+  --echo-3: #ffe07a;
+  --echo-4: #7cc8ff;
+  --echo-fill: 0.45;
+  --echo-line: 2;
+  --echo-shading: none;
+  --echo-pupil: #06262d;
+  --guard: #0a1418;
+  --guard-line: #ff4f5e;
+  --guard-band: #ff4f5e;
+  --guard-eye: #ff4f5e;
+}
+:root[data-look='night'] {
+  body {
+    font-family: Gabarito, sans-serif;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  b,
+  .go {
+    font-weight: 800;
+  }
+  button,
+  select {
+    border-radius: 22px;
+  }
+  .go,
+  #whats-new {
+    padding-inline: 24px;
+    border-radius: 32px;
+  }
+  .back {
+    padding: 0;
+    border-radius: 50%;
+  }
+  #changelog header .back {
+    box-shadow: none;
+  }
+  #rooms button {
+    height: auto;
+    aspect-ratio: 1;
+    padding-top: 8px;
+    border-radius: 50%;
+  }
+  #rooms .next {
+    outline: 3px solid var(--go);
+    outline-offset: 3px;
+  }
+  #rooms .next:focus-visible {
+    outline-color: var(--focus);
+  }
+  #board {
+    border-radius: 26px;
+  }
+  .kind {
+    border-radius: 50%;
+  }
+  /* What's new? as a line through time */
+  #versions details {
+    position: relative;
+    margin: 0 0 0 8px;
+    padding-bottom: 10px;
+    border-left: 2px solid var(--line);
+    border-radius: 0;
+    background: none;
+  }
+  #versions details::before {
+    position: absolute;
+    top: 18px;
+    left: -9px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--line);
+    content: '';
+  }
+  #versions .fresh {
+    outline: none;
+  }
+  #versions .fresh::before {
+    outline: 5px solid #3a4c43;
+    background: var(--new);
+  }
+}
+@media (width < 600px) {
+  :root[data-look='night'] {
+    #scene {
+      aspect-ratio: 390 / 360;
+    }
+    #controls button {
+      padding-inline: 2px;
+    }
+  }
+}
+
+/* Double print: flat colours on white paper, and every echo is a print that slipped a little */
+[data-look='print'] {
+  color-scheme: light;
+  --back: #ffffff;
+  --card: #ffffff;
+  --ink: #1d1a6b;
+  --line: #1d1a6b;
+  --focus: #0077cc;
+  --go: #ff4d8d;
+  --go-ink: #1d1a6b;
+  --lip: transparent;
+  --go-lip: #1d1a6b;
+  --track: #ffffff;
+  --lit: #ffc400;
+  --lit-lip: transparent;
+  --lit-ink: #1d1a6b;
+  --new: #ffc400;
+  --new-ink: #1d1a6b;
+  --added: #ffc400;
+  --changed: #8fd4ff;
+  --fixed: #ff9dc0;
+  --wall: #1d1a6b;
+  --edge: transparent;
+  --front: transparent;
+  --under: transparent;
+  --floor: #ffffff;
+  --floor-odd: #f3f2fd;
+  --plate: #ffffff;
+  --plate-edge: #ff4d8d;
+  --plate-line: #1d1a6b;
+  --pressed: #d9d7f5;
+  --pressed-line: #1d1a6b;
+  --sign: #1d1a6b;
+  --sign-open: #1d1a6b;
+  --door: #ff4d8d;
+  --door-sign: #1d1a6b;
+  --post: #1d1a6b;
+  --post-open: #1d1a6b;
+  --switch: #1d1a6b;
+  --knob: #ffffff;
+  --knob-flipped: #ffc400;
+  --light: #ffc400;
+  --glow: #ffc400;
+  --frame: #1d1a6b;
+  --trail: #1d1a6b;
+  --beam: none;
+  --brick: #1fa8ff;
+  --brick-dark: #1fa8ff;
+  --on-brick: #1d1a6b;
+  --player: #1d1a6b;
+  --pupil: #1d1a6b;
+  --echo-1: #ff4d8d;
+  --echo-2: #1fa8ff;
+  --echo-3: #ffc400;
+  --echo-4: #19b87b;
+  --shading: none;
+  --echo-shading: none;
+  --echo-pupil: #1d1a6b;
+  --slip: inline;
+  --slip-player: #ff4d8d;
+  --guard: #1d1a6b;
+  --guard-hat: #1d1a6b;
+  --guard-band: #ffc400;
+  --guard-eye: #ffc400;
+}
+:root[data-look='print'] {
+  body {
+    font-family: Rubik, sans-serif;
+  }
+  h3,
+  h4,
+  h5,
+  b,
+  #rooms h2,
+  .go {
+    font-weight: 700;
+  }
+  h1,
+  #room,
+  #changelog h2 {
+    font-family: 'Dela Gothic One', Rubik, sans-serif;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  button,
+  select,
+  #result-text {
+    border: 3px solid var(--ink);
+    border-radius: 0;
+  }
+  .go {
+    box-shadow: 5px 5px 0 var(--go-lip);
+  }
+  .go:active:not(:disabled) {
+    translate: 5px 5px;
+  }
+  #play {
+    width: calc(100% - 5px);
+  }
+  #changelog header .back {
+    box-shadow: none;
+  }
+  #scene,
+  #board,
+  #changelog header {
+    border-radius: 0;
+  }
+  #unread,
+  #versions summary b {
+    border-radius: 0;
+  }
+  #track {
+    height: 16px;
+    border: 3px solid var(--ink);
+    border-radius: 0;
+  }
+  #track::before {
+    border-radius: 0;
+    background: var(--brick);
+  }
+  /* Rooms and buttons share their lines, like a printed form */
+  #rooms div {
+    gap: 0;
+    padding: 0 3px 3px 0;
+  }
+  #rooms button {
+    margin: 0 -3px -3px 0;
+    border-radius: 0;
+  }
+  #rooms .next {
+    box-shadow: none;
+  }
+  #rooms button:focus-visible {
+    z-index: 1;
+  }
+  #versions details {
+    border: 3px solid var(--ink);
+    border-radius: 0;
+  }
+  #versions .fresh {
+    margin: 0 5px 19px 0;
+    outline: none;
+    box-shadow: 5px 5px 0 var(--new);
+  }
+  .kind {
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    color: var(--ink);
+  }
+  #versions h5 {
+    color: var(--ink);
+  }
+}
+@media (width < 600px) {
+  :root[data-look='print'] #controls {
+    column-gap: 0;
+    padding-right: 5px;
+  }
+  :root[data-look='print'] #controls button:not(.go) {
+    margin-right: -3px;
+  }
+}
+
+/* The pictures on the start screen */
+.night {
+  background: #082730;
+}
+.arch-1 {
+  fill: #0e3a43;
+}
+.arch-2 {
+  fill: #13505a;
+}
+.arch-3 {
+  fill: #1b6b72;
+}
+.arch-4 {
+  fill: #2b8d8d;
+}
+.arch-5 {
+  fill: #4fc0ae;
+}
+.arch-6 {
+  fill: #a6f3da;
+}
+.arch-7 {
+  fill: #f3fff9;
+}
+.night .floor-light {
+  fill: #d8fff0;
+  opacity: 0.2;
+}
+.print {
+  background: var(--new);
+}
+.prints {
+  isolation: isolate;
+}
+.prints .first {
+  fill: var(--echo-2);
+}
+.prints .second {
+  fill: var(--echo-1);
+  mix-blend-mode: multiply;
+}
+.halftone {
+  opacity: 0.22;
+}

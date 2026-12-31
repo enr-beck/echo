@@ -9,6 +9,8 @@ const de = {
     play: 'Spielen',
     next: (n: number) => `Weiter mit Raum ${n}`,
     language: 'Sprache',
+    look: 'Look',
+    looks: { light: 'Lichtspalt', night: 'Nachts im Museum', print: 'Doppeldruck' },
     progress: (n: number, all: number) => `${n} von ${all} Räumen gelöst`,
     room: (n: number, name: string, solved: boolean) =>
       solved ? `Raum ${n}: ${name}, gelöst` : `Raum ${n}: ${name}`,
