@@ -33,7 +33,8 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 
 | File | Content |
 |---|---|
-| `src/index.html`, `src/style.css` | The page and all colours, for light and dark |
+| `src/index.html`, `src/style.css` | The page, its shapes, and the colours of the first look, for light and dark |
+| `src/look.ts`, `src/looks.css` | The choice of a look, and the colours and shapes of the others |
 | `src/main.ts` | Start screen with the list of rooms, and entry point |
 | `src/rooms.ts`, `src/rules.ts` | The rooms as maps, and the rules |
 | `src/game.ts`, `src/board.ts` | The game on the page with all input, and the drawing of a room |
@@ -56,6 +57,8 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 **Adding a room:** add its map, chapter and solution in `src/rooms.ts`, and its name, hint and tip in all files of `src/lang/`. `npm test` then reports if it cannot be solved with its echoes, or if the solver needs fewer.
 
 **Adding a language:** copy `src/lang/en.ts`, translate it, add a manifest in `public`, and add the language in `src/lang/index.ts`. The type check and `npm test` report anything missing. “What’s new?” then shows the English changelog.
+
+**Adding a look:** add its id in `src/look.ts`, its colours and shapes in `src/looks.css`, its picture in `src/pictures.ts`, and its name in all files of `src/lang/`. The type check reports a missing picture or name.
 
 **TypeScript twice:** `tsc` is TypeScript 7 (`@typescript/native`). ESLint cannot use it yet, so the package `typescript` is version 6. Once typescript-eslint supports version 7, one of them is enough.
 

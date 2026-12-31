@@ -20,9 +20,12 @@ const EYES =
 /* The light comes from the right, so the shadow falls to the left */
 const SHADOW = '<path class="shadow" d="M10 34l-8 4h22l8-4z"/>';
 const SHINE = '<path class="shine" d="M23 6.3a10 10 0 0 1 6.5 8.5"/>';
-const PLAYER = `${SHADOW}<path class="body" d="M8 34V16a12 12 0 0 1 24 0v18z"/><path class="shade" d="M8 34V16a12 12 0 0 1 7-10.9q-3 5.9-2.5 14.9t1.5 14z"/>${SHINE}${EYES}`;
-const ECHO_BODY = 'M8 34V16a12 12 0 0 1 24 0v18l-6-5-6 5-6-5z';
-const ECHO = `${SHADOW}<path class="body" d="${ECHO_BODY}"/><path class="shade" d="M8 34V16a12 12 0 0 1 7-10.9q-3 5.9-2.5 14.9t1.5 9z"/>${SHINE}${EYES}`;
+/* Only some looks show these parts, see src/style.css */
+const rings = (...sizes: number[]) =>
+  sizes.map((r) => `<circle class="halo" cx="20" cy="20" r="${r}"/>`).join('');
+const PLAYER = `${rings(30, 24, 19)}${SHADOW}<path class="slip" transform="translate(-2.5 1.5)" d="M8 34V16a12 12 0 0 1 24 0v18z"/><path class="body" d="M8 34V16a12 12 0 0 1 24 0v18z"/><path class="shade" d="M8 34V16a12 12 0 0 1 7-10.9q-3 5.9-2.5 14.9t1.5 14z"/>${SHINE}${EYES}`;
+export const ECHO_BODY = 'M8 34V16a12 12 0 0 1 24 0v18l-6-5-6 5-6-5z';
+const ECHO = `${SHADOW}<path class="body" d="${ECHO_BODY}"/><path class="shade" d="M8 34V16a12 12 0 0 1 7-10.9q-3 5.9-2.5 14.9t1.5 9z"/>${SHINE}<path class="slip" transform="translate(2.5 2)" d="${ECHO_BODY}"/>${EYES}`;
 const GUARD = `${SHADOW}<rect class="body" x="6" y="5" width="28" height="30" rx="5"/><path class="hat" d="M10 0h20v7h7v5H3V7h7z"/><path class="band" d="M10 7h20"/><g class="eyes"><ellipse cx="20" cy="19" rx="8" ry="5"/><circle class="pupil" cx="20" cy="19" r="3"/></g><text class="alarm" x="36" y="8">!</text><text class="asleep" x="34" y="8">zz</text>`;
 
 const at = (x: number, y: number) => `transform="translate(${x * T} ${y * T})"`;
@@ -44,12 +47,14 @@ function lightHtml(room: Room, x: number, y: number) {
     return sign !== '#' && !isDoor(sign);
   };
   const length = free(1) ? (free(2) ? 72 : 40) : 0;
-  return length
-    ? `<path class="beam" ${at(x, y)} fill="url(#beam)" d="M8 17L${-length} 14v24L8 38z"/>`
+  const beam = length
+    ? `<path class="beam" fill="url(#beam)" d="M8 17L${-length} 14v24L8 38z"/>`
     : '';
+  return `<g class="exit" ${at(x, y)}>${rings(95, 70, 48, 30)}${beam}</g>`;
 }
-const BEAM =
-  '<defs><linearGradient id="beam" x1="1" x2="0"><stop class="bright" offset="0"/><stop class="faint" offset="1"/></linearGradient></defs>';
+/* What the drawing of a room refers to */
+const DEFS =
+  '<defs><linearGradient id="beam" x1="1" x2="0"><stop class="bright" offset="0"/><stop class="faint" offset="1"/></linearGradient><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle class="dot" cx="4" cy="4" r="1.5"/></pattern></defs>';
 
 function field(room: Room, x: number, y: number) {
   const sign = tile(room, x, y);
@@ -57,9 +62,11 @@ function field(room: Room, x: number, y: number) {
   const floor = `<rect class="floor${(x + y) % 2 ? ' odd' : ''}" width="40.5" height="40.5"/>`;
   const isWall = (wx: number, wy: number) => tile(room, wx, wy) === '#' && !isDoor(sign);
   const wall =
-    (isWall(x - 1, y) ? '<rect class="shadow" width="6" height="40.5"/>' : '') +
+    (isWall(x - 1, y)
+      ? '<rect class="shadow" width="6" height="40.5"/><rect class="dots" width="6" height="40.5" fill="url(#dots)"/>'
+      : '') +
     (isWall(x, y - 1)
-      ? '<rect class="shadow" y="13" width="40.5" height="6"/><rect class="front" width="40.5" height="13"/><rect class="edge" y="10" width="40.5" height="3"/>'
+      ? '<rect class="shadow" y="13" width="40.5" height="6"/><rect class="front" width="40.5" height="13"/><rect class="edge" y="10" width="40.5" height="3"/><rect class="dots" width="40.5" height="9" fill="url(#dots)"/>'
       : '');
   const start = sign === 'S' ? '<rect class="start" x="6" y="6" width="28" height="28"/>' : '';
   const exit =
@@ -108,7 +115,7 @@ export function buildBoard(room: Room, kept: number) {
   ];
   const board = $('board');
   /* Only half of the outer walls, so that the fields are larger on a phone */
-  board.innerHTML = `<svg viewBox="${T / 2} ${T / 2} ${(room.width - 1) * T} ${(room.height - 1) * T}" aria-hidden="true">${[BEAM, ...fields, ...lights, ...plateHtml, ...switchHtml, ...doorHtml, '<g class="trail"></g>', ...people].join('')}</svg>`;
+  board.innerHTML = `<svg viewBox="${T / 2} ${T / 2} ${(room.width - 1) * T} ${(room.height - 1) * T}" aria-hidden="true">${[DEFS, ...fields, ...lights, ...plateHtml, ...switchHtml, ...doorHtml, '<g class="trail"></g>', ...people].join('')}</svg>`;
   trail = board.querySelector('.trail');
   plates = [...board.querySelectorAll('.plate')];
   switches = [...board.querySelectorAll('.switch')];
