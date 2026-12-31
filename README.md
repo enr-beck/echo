@@ -1,8 +1,8 @@
-# Echo
+# I Was Here Before Me
 
-[![CI](https://github.com/enr-beck/echo/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/echo/actions/workflows/ci.yml)
+[![CI](https://github.com/enr-beck/i-was-here-before-me/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/i-was-here-before-me/actions/workflows/ci.yml)
 
-A turn-based puzzle game on a grid. Every attempt can stay behind as an echo that repeats all its steps: echoes hold doors open, flip switches and distract guards, so you solve each room together with your earlier selves.
+A turn-based puzzle game on a grid. Every attempt can stay behind as an echo that repeats all its steps: echoes hold doors open, flip switches and distract guards, so you solve each room together with your earlier selves. The German title is *Ich war schon hier*.
 
 It is available in English and German and starts in the preferred language of your browser. It can be installed as an app and then also runs without a network.
 
@@ -64,21 +64,21 @@ Along with the game, CI publishes `website/`: texts, pictures and highlights for
 **GitHub Pages:** switch it on once, under Settings → Pages → Source: GitHub Actions, or with
 
 ```bash
-gh api -X POST repos/enr-beck/echo/pages -f build_type=workflow
+gh api -X POST repos/enr-beck/i-was-here-before-me/pages -f build_type=workflow
 ```
 
-From the next push to `main` on, the game is at <https://enr-beck.github.io/echo/>. A private repository needs a paid plan for this.
+From the next push to `main` on, the game is at <https://enr-beck.github.io/i-was-here-before-me/>. A private repository needs a paid plan for this.
 
-**Own server:** the game then also runs at <https://echo.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
+**Own server:** the game then also runs at <https://i-was-here-before-me.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
 
-1. **DNS:** `echo.softcapgames.com` gets an A record with the address of the server.
+1. **DNS:** `i-was-here-before-me.softcapgames.com` gets an A record with the address of the server.
 2. **Server:** the key belongs only to GitHub Actions and may only publish this game.
 
    ```bash
-   ssh-keygen -t ed25519 -N "" -C echo-deploy -f deploy_key
-   scp deploy/setup.sh root@<server>:/root/echo-setup.sh
-   scp deploy_key.pub root@<server>:/root/echo_deploy_key.pub
-   ssh root@<server> bash /root/echo-setup.sh /root/echo_deploy_key.pub
+   ssh-keygen -t ed25519 -N "" -C i-was-here-before-me-deploy -f deploy_key
+   scp deploy/setup.sh root@<server>:/root/i-was-here-before-me-setup.sh
+   scp deploy_key.pub root@<server>:/root/i-was-here-before-me_deploy_key.pub
+   ssh root@<server> bash /root/i-was-here-before-me-setup.sh /root/i-was-here-before-me_deploy_key.pub
    ```
 
 3. **GitHub**, under Settings → Secrets and variables → Actions:

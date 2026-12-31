@@ -1,5 +1,17 @@
 /* What the browser remembers. All games on GitHub Pages share one storage, so every key has a prefix. */
-const PREFIX = 'echo.';
+const PREFIX = 'i-was-here-before-me.';
+
+/* The game had another name until version 0.1.6. Whatever was saved under it moves to the new one. */
+const OLD_PREFIX = 'echo.';
+try {
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(OLD_PREFIX)) continue;
+    const moved = PREFIX + key.slice(OLD_PREFIX.length);
+    if (localStorage.getItem(moved) === null)
+      localStorage.setItem(moved, localStorage.getItem(key) ?? 'null');
+    localStorage.removeItem(key);
+  }
+} catch {}
 
 /* Whoever reads something has to check it: it may come from an older version. */
 export function load(key: string): unknown {

@@ -5,7 +5,7 @@ declare const VERSION: string;
 declare const self: ServiceWorkerGlobalScope;
 /* Other projects may live at the same address, so only touch our own caches */
 /* The page also recognises its version by this name, see src/pwa.ts */
-const PREFIX = 'echo-files-';
+const PREFIX = 'i-was-here-before-me-files-';
 const CACHE = PREFIX + VERSION;
 const PATIENCE = 4000;
 

@@ -272,6 +272,15 @@ test('remembers solved rooms and ignores broken data', async ({ page }) => {
   await expect(page.locator('#progress')).toHaveText(de.start.progress(0, ROOMS.length));
 });
 
+test('keeps what was saved under the old name of the game', async ({ page }) => {
+  await page.goto('./');
+  await page.evaluate(() => localStorage.setItem('echo.language', '"en"'));
+  await page.reload();
+  await expect(page).toHaveTitle(en.title);
+  expect(await page.evaluate((key) => localStorage.getItem(key), KEY + 'language')).toBe('"en"');
+  expect(await page.evaluate(() => localStorage.getItem('echo.language'))).toBeNull();
+});
+
 test('starts in the language of the browser and remembers another one', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#play')).toHaveText(de.start.play);

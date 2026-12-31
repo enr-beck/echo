@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-export const KEY = 'echo.';
+export const KEY = 'i-was-here-before-me.';
 
 /* Fails the test on any error in the page */
 export function watchErrors(page: Page) {

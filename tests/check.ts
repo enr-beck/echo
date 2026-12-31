@@ -84,11 +84,11 @@ assert.deepEqual(tipsOf(LANGUAGES.en, 'An idea.', ['RRU', 'W']), [
   const result = { room: '5. Bait', echoes: 2, steps: 24, tips: 1 };
   assert.equal(
     resultText(LANGUAGES.en, result, 'https://x/#bait'),
-    'Echo, room 5. Bait\n2 echoes, 24 steps, 1 tip\n👻👻 💡\nhttps://x/#bait',
+    'I Was Here Before Me, room 5. Bait\n2 echoes, 24 steps, 1 tip\n👻👻 💡\nhttps://x/#bait',
   );
   assert.equal(
     resultText(LANGUAGES.de, { ...result, echoes: 1, tips: 0 }, ''),
-    'Echo, Raum 5. Bait\n1 Echo, 24 Schritte, ohne Tipp\n👻',
+    'Ich war schon hier, Raum 5. Bait\n1 Echo, 24 Schritte, ohne Tipp\n👻',
   );
 }
 

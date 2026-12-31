@@ -45,7 +45,7 @@ async function take(file: string, { language, viewport = PHONE, saved = {}, act,
   await page.addInitScript(
     (entries) => {
       for (const [key, value] of Object.entries(entries))
-        localStorage.setItem(`echo.${key}`, JSON.stringify(value));
+        localStorage.setItem(`i-was-here-before-me.${key}`, JSON.stringify(value));
     },
     { ...saved, language },
   );

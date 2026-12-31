@@ -1,6 +1,12 @@
 # Changelog
 
-Was sich für Spieler in Echo ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
+Was sich für Spieler in „Ich war schon hier“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
+
+## [0.1.7] - 2026-12-31 00:35 UTC - Ein neuer Name
+
+### Geändert
+
+- Das Spiel heißt jetzt „Ich war schon hier“ statt „Echo“. Dein Fortschritt und deine Einstellungen bleiben.
 
 ## [0.1.6] - 2026-12-29 23:27 UTC - Besser auf dem Handy
 

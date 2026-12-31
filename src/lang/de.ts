@@ -2,7 +2,7 @@
 const de = {
   locale: 'de-DE',
   name: 'Deutsch',
-  title: 'Echo',
+  title: 'Ich war schon hier',
   start: {
     intro:
       'Jeder Versuch kann als Echo zurückbleiben. Es wiederholt deine Schritte, hält Türen auf und lenkt Wächter ab. Löse jeden Raum zusammen mit deinen früheren Ichs.',
@@ -47,7 +47,7 @@ const de = {
     copy: 'Ergebnis kopieren',
     copied: 'Kopiert',
     text: (room: string, echoes: number, steps: number, tips: number) =>
-      `Echo, Raum ${room}\n${echoes === 1 ? '1 Echo' : `${echoes} Echos`}, ${steps} Schritte, ${tips ? (tips === 1 ? '1 Tipp' : `${tips} Tipps`) : 'ohne Tipp'}`,
+      `Ich war schon hier, Raum ${room}\n${echoes === 1 ? '1 Echo' : `${echoes} Echos`}, ${steps} Schritte, ${tips ? (tips === 1 ? '1 Tipp' : `${tips} Tipps`) : 'ohne Tipp'}`,
   },
   help: {
     title: 'So geht es',

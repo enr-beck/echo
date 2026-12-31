@@ -28,7 +28,7 @@ export function startServiceWorker() {
      The page is only outdated if the service worker has deleted the files of its own version.
      src/style.css hides the notice during a round. */
   const compare = async () => {
-    $('update').hidden = await caches.has('echo-files-' + version);
+    $('update').hidden = await caches.has('i-was-here-before-me-files-' + version);
   };
   worker.addEventListener('controllerchange', () => {
     /* The browser reports the change before the old files are deleted */
