@@ -6,12 +6,16 @@ import { chromium, type Page } from '@playwright/test';
 import { preview } from 'vite';
 import { highlights, parseChangelog } from '../src/changelog.ts';
 import { type LanguageId, LANGUAGES } from '../src/lang/index.ts';
+import type { Look } from '../src/look.ts';
 import { ROOMS, type RoomId } from '../src/rooms.ts';
 import { attempt, playAttempts, press } from '../tests/browser/play.ts';
+import { door, type Drawing, ICONS } from './website-drawings.ts';
 import { texts } from './website-texts.ts';
 
 const OUT = 'dist/website';
 const DESKTOP = { width: 1160, height: 900 };
+/* src/look.ts has them, too, but only runs in the browser */
+const LOOKS: readonly Look[] = ['light', 'night', 'print'];
 const PHONE = { width: 390, height: 780 };
 
 rmSync(OUT, { recursive: true, force: true });
@@ -30,10 +34,15 @@ interface Shot {
   act?: (page: Page) => Promise<void>;
   /* Selector of the only element to show */
   part?: string;
+  /* Shows this instead of the game. It gets the picture at the top of the start screen */
+  drawing?: (scene: string) => Drawing;
 }
 
 /* The browser turns the pictures into WebP, which is much smaller. */
-async function take(file: string, { language, viewport = PHONE, saved = {}, act, part }: Shot) {
+async function take(
+  file: string,
+  { language, viewport = PHONE, saved = {}, act, part, drawing }: Shot,
+) {
   const page = await browser.newPage({
     viewport,
     hasTouch: viewport === PHONE,
@@ -54,7 +63,14 @@ async function take(file: string, { language, viewport = PHONE, saved = {}, act,
   /* No frame around whatever has the focus */
   await page.addStyleTag({ content: '* { outline: none !important }' });
   await page.evaluate(() => document.fonts.ready);
-  const png = (await (part ? page.locator(part) : page).screenshot()).toString('base64');
+  if (drawing) {
+    const { html, ...size } = drawing(await page.locator('#scene').innerHTML());
+    await page.setViewportSize(size);
+    await page.addStyleTag({ content: 'html, body { background: none !important }' });
+    await page.evaluate((content) => (document.body.innerHTML = content), html);
+  }
+  const shown = part ? page.locator(part) : page;
+  const png = (await shown.screenshot({ omitBackground: !!drawing })).toString('base64');
   await page.close();
   const { url, width, height } = await converter.evaluate(async (data) => {
     const image = new Image();
@@ -90,28 +106,70 @@ const playMost = (id: RoomId, missing: number) => async (page: Page) => {
 };
 
 async function pageOf(language: LanguageId, changelog: string) {
-  const { alt, screens, gallery, ...rest } = texts[language];
+  const { alt, features, screens, gallery, looks, doors, ...rest } = texts[language];
   const phone = async (name: keyof typeof screens, shot: Omit<Shot, 'language'>) => ({
     ...(await take(name, { language, ...shot })),
     alt: screens[name],
     caption: screens[name],
   });
+  const board = (file: string, id: RoomId, missing: number, look: Look = 'light') =>
+    take(file, {
+      language,
+      viewport: DESKTOP,
+      saved: { look },
+      part: '#board',
+      act: playMost(id, missing),
+    });
+  /* The website shows them below the door to this look */
   const room = async (id: RoomId, missing: number) => {
     const { name } = LANGUAGES[language].rooms[id];
-    const shot = { language, viewport: DESKTOP, part: '#board', act: playMost(id, missing) };
-    return { ...(await take(`room-${id}`, shot)), alt: name, caption: name };
+    return { ...(await board(`room-${id}`, id, missing, 'night')), alt: name, caption: name };
   };
-  return {
-    ...rest,
-    picture: {
-      ...(await take('game', {
+  const picture = { ...(await board('game', 'last', 5)), alt };
+  const rooms = [
+    await room('chain', 5),
+    await room('behind', 4),
+    await room('swap', 4),
+    await room('relay', 6),
+  ] as const;
+  /* Two of the looks already have a picture on the page */
+  const inLook = {
+    light: picture,
+    night: rooms[0],
+    print: { ...(await board('game-print', 'last', 5, 'print')), alt },
+  };
+  const lookOf = async (look: Look, i: number) => ({
+    ...inLook[look],
+    caption: LANGUAGES[language].start.looks[look],
+    title: LANGUAGES[language].start.looks[look],
+    text: looks[look],
+    tag: looks.tag(i + 1, LOOKS.length),
+    door: {
+      ...(await take(`door-${look}`, {
         language,
         viewport: DESKTOP,
-        part: '#board',
-        act: playMost('last', 5),
+        saved: { look },
+        drawing: (scene) => door(look, scene),
       })),
-      alt,
+      alt: doors[look],
     },
+  });
+  return {
+    ...rest,
+    features: await Promise.all(
+      features.map(async ({ icon, ...feature }) => ({
+        ...feature,
+        picture: {
+          ...(await take(`icon-${icon}`, {
+            language,
+            viewport: DESKTOP,
+            drawing: () => ICONS[icon],
+          })),
+          alt: feature.title,
+        },
+      })),
+    ),
+    picture,
     screens: [
       await phone('start', {}),
       await phone('echo', { act: playMost('three', 4) }),
@@ -131,14 +189,11 @@ async function pageOf(language: LanguageId, changelog: string) {
           }),
       }),
     ],
-    gallery: {
-      ...gallery,
-      pictures: [
-        await room('chain', 5),
-        await room('behind', 4),
-        await room('swap', 4),
-        await room('relay', 6),
-      ],
+    gallery: { ...gallery, pictures: rooms },
+    looks: {
+      title: looks.title,
+      text: looks.text,
+      pictures: await Promise.all(LOOKS.map(lookOf)),
     },
     highlights: highlights(english, changelog),
   };

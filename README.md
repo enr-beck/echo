@@ -49,7 +49,7 @@ Every push is checked. On `main`, the checked build is then published, see [Publ
 | `src/move/`, `src/transfer.ts` | What the old address shows, and how the progress gets to the new one |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `scripts/room-generator/` | Experiment: makes rooms from a seed, judges them, and shows the best ones. Not part of the game |
-| `scripts/website.ts`, `scripts/website-texts.ts` | Pictures and texts for the page about the game on softcapgames.com |
+| `scripts/website.ts`, `scripts/website-texts.ts`, `scripts/website-drawings.ts` | Pictures, texts and drawings for the page about the game on softcapgames.com |
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, backlog, known problems of the environment |
 | `planning/prototype/` | The first playable version, a single page in German, and the check of its levels |
